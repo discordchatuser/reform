@@ -1,0 +1,7 @@
+node_modules/
+.axe/
+.DS_Store
+.godot/
+build/
+*.app/
+*.pck

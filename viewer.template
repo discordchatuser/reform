@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reformation · Figure studies</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 44%,#fffdf4,#f2ebdf 76%,#e5dbce);color:#38292c;height:100dvh;display:flex;flex-direction:column;font-family:Georgia,serif}
+header,footer{margin:0 4vw;display:flex;align-items:center;justify-content:space-between;padding:2.2vh 0;gap:12px;border-bottom:1px solid #bfa989}
+h1{font-weight:400;font-size:clamp(24px,3.1vw,56px);margin:0;letter-spacing:-.05em}
+small,footer,button{font:600 clamp(10px,.8vw,15px) system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+small{color:#925c36}
+header small{display:block;margin-bottom:4px}
+nav{display:flex;gap:5px}
+button{background:transparent;border:1px solid #c8b493;color:#614833;padding:10px 16px;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#472d32;color:#fff6dd;border-color:#472d32}
+main{isolation:isolate;position:relative;flex:auto;min-height:0}
+.shadow{position:absolute;z-index:-1;transform:translate(-50%,-50%);background:radial-gradient(ellipse,#68432970 0%,#77411a28 42%,transparent 70%)}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+#names{display:flex;justify-content:center;margin:0 auto 3vh}
+#names button{flex:1;border:none;color:#432930;background:none;white-space:nowrap;font:normal clamp(12px,1.4vw,32px) Georgia;letter-spacing:-.025em;text-transform:none;padding:0}
+#names button:hover{color:#a54127;text-decoration:underline}
+#names small{display:block;margin:0 0 7px;letter-spacing:.24em}
+footer{border:none;border-top:1px solid #bfa989;color:#806c5b;letter-spacing:.1em;font-size:clamp(9px,.75vw,14px)}
+@media(max-width:760px){header,footer{flex-wrap:wrap}button{padding:8px}#names button{font-size:20px}footer span:last-child{display:none}#names:has(button:nth-child(2)){flex-wrap:wrap;gap:6px}#names:has(button:nth-child(2)) button{font-size:13px;flex:1 0 30%}}
+</style>
+<header><div><small>Character studies &nbsp; / &nbsp; 16th century</small><h1>Reformation</h1></div>
+<nav><button id="all">Lineup</button><button id="prev" aria-label="Previous character">←</button><button id="next" aria-label="Next character">→</button><button id="detail">Portrait</button><button id="reset">Reset</button></nav></header>
+<main><canvas aria-label="3D figures. Drag to turn, scroll to zoom, or use the arrow keys to turn."></canvas></main>
+<div id="names"></div>
+<footer><span>Drag to turn &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; Select a figure to inspect</span><span>Sculta &nbsp; / &nbsp; 3D model previews</span></footer>
+<script>
+const models=/*MODELS*/,base=/*BASE*/
+const canvas=document.querySelector('canvas'), gl=canvas.getContext('webgl2',{antialias:true,alpha:true})
+if(!gl)document.querySelector('main').innerText='WebGL 2 is required. Open the GLB files in a 3D viewer instead.'
+const program=gl.createProgram()
+function shader(type,source){
+  const sh=gl.createShader(type)
+  gl.shaderSource(sh,'#version 300 es\nprecision highp float;\n'+source)
+  gl.compileShader(sh)
+  if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh))
+  gl.attachShader(program,sh)
+}
+shader(gl.VERTEX_SHADER,`
+layout(location=0) in vec3 p;
+layout(location=1) in vec3 normal;
+layout(location=2) in vec3 color;
+uniform float yaw,tilt,shift,center,edge;
+uniform vec2 scale;
+out vec3 n,base;
+void main(){
+  float c=cos(yaw),s=sin(yaw),a=cos(tilt),b=sin(tilt);
+  mat3 rot=mat3(1,0,0,0,a,b,0,-b,a)*mat3(c,0,-s,0,1,0,s,0,c);
+  n=rot*normal; base=color;
+  vec3 pos=rot*(p-vec3(0,center,0)+normal*edge);
+  gl_Position=vec4(pos.xy*scale+vec2(shift,0),-pos.z*.5,1);
+}`)
+shader(gl.FRAGMENT_SHADER,`
+in vec3 n,base;
+uniform float edge;
+out vec4 frag;
+void main(){
+  vec3 N=normalize(n);
+  float light=dot(N,normalize(vec3(-.5, .78, .65)));
+  float rim=pow(1.-abs(N.z),3.)*max(dot(N,vec3(.55,.7,0.)),0.);
+  vec3 shade=vec3(.64,.60,.69)+vec3(.47,.46,.39)*smoothstep(-.36,.95,light);
+  float gloss=pow(max(dot(N,normalize(vec3(-.38,.57,.87))),0.),24.);
+  vec3 result=base*shade+rim*vec3(.39,.32,.24)+.055*gloss;
+  frag=vec4(edge>0.?vec3(.135,.095,.126):result,1.);
+}`)
+gl.linkProgram(program)
+if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
+gl.useProgram(program)
+const uni=k=>gl.getUniformLocation(program,k), set=(k,v)=>gl.uniform1f(uni(k),v)
+gl.enable(gl.DEPTH_TEST)
+gl.enable(gl.CULL_FACE)
+function load(model){
+  const bin=Uint8Array.from(atob(model.bytes),c=>c.charCodeAt(0)).buffer
+  const end=20+new DataView(bin).getUint32(12,true)
+  const g=JSON.parse(new TextDecoder().decode(new Uint8Array(bin,20,end-20)))
+  function read(i){
+    const ac=g.accessors[i],v=g.bufferViews[ac.bufferView]
+    const Type=({5123:Uint16Array,5125:Uint32Array,5126:Float32Array})[ac.componentType]
+    return new Type(bin,end+8+v.byteOffset+(ac.byteOffset||0),ac.count*(ac.type==='VEC3'?3:1))
+  }
+  const vertices=[]
+  for(const node of g.nodes){
+    const m=g.meshes[node.mesh].primitives[0],p=read(m.attributes.POSITION),n=read(m.attributes.NORMAL)
+    const col=g.materials[m.material].pbrMetallicRoughness.baseColorFactor.slice(0,3).map(x=>x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055)
+    const [a,b,c,w]=node.rotation||[0,0,0,1],sc=node.scale||[1,1,1],t=node.translation||[0,0,0]
+    function transform(data,i,isPos) {
+      const [x,y,z]=sc.map((s,j)=>data[i*3+j]*(isPos?s:1/s))
+      const u=2*(b*z-c*y),v=2*(c*x-a*z),r=2*(a*y-b*x)
+      return [x+w*u+b*r-c*v,y+w*v+c*u-a*r,z+w*r+a*v-b*u].map((q,j)=>q+(isPos?t[j]:0))
+    }
+    for(const i of read(m.indices))vertices.push(...transform(p,i,true),...transform(n,i,false),...col)
+  }
+  model.vao=gl.createVertexArray()
+  gl.bindVertexArray(model.vao)
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW)
+  for(let i=0;i<3;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,36,i*12)}
+  model.count=vertices.length/9
+}
+models.forEach(load)
+load(base)
+const shadows=models.map(()=>{
+  const el=document.createElement('div')
+  el.className='shadow'
+  canvas.before(el)
+  return el
+})
+let selected=innerWidth<760?0:-1, yaw=0, tilt=.119, zoom=1, portrait=false, span
+const labels=document.getElementById('names'), allBtn=document.getElementById('all'),detailBtn=document.getElementById('detail')
+function render(){
+  const width=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(3,devicePixelRatio)
+  if(canvas.width!==Math.round(width*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=width*dpr;canvas.height=h*dpr}
+  gl.viewport(0,0,canvas.width,canvas.height)
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+  const many=selected===-1
+  span=Math.min(width*.94,h*(portrait?6.5:2.55))
+  const scale=zoom*Math.min(h/(portrait?.83:1.99),many?span/4.49:width/.99)
+  labels.style.width=span+'px'
+  gl.uniform2f(uni('scale'),scale*2/width,scale*2/h)
+  set('center',portrait?1.415:.87)
+  set('tilt',tilt)
+  models.forEach((model,i)=>{
+    const hidden=!many&&selected!==i
+    Object.assign(shadows[i].style,{
+      display:portrait||hidden||tilt<0||zoom>1.12?'none':'block',
+      width:scale*.99+'px',height:scale*(.09+.44*Math.sin(tilt))+'px',
+      top:h/2+scale*.918*Math.cos(tilt)+'px',left:width/2+(many?(i-2)*span/5:0)+'px'
+    })
+    if(hidden)return
+    set('shift',many?(i-2)*span*.4/width:0)
+    set('yaw',yaw+(many?[.04,.08,-.1,-.09,.04][i]:0))
+    if(!portrait){
+      gl.bindVertexArray(base.vao)
+      set('edge',0)
+      gl.cullFace(gl.BACK)
+      gl.drawArrays(gl.TRIANGLES,0,base.count)
+    }
+    gl.bindVertexArray(model.vao)
+    for(const edge of [.0026,0]){
+      set('edge',edge)
+      gl.cullFace(edge?gl.FRONT:gl.BACK)
+      gl.drawArrays(gl.TRIANGLES,0,model.count)
+    }
+  })
+}
+function select(i,close=false){
+  selected=i;portrait=close;zoom=1;yaw=0;tilt=.119
+  labels.replaceChildren()
+  models.forEach(({name},j)=>{
+    if(i!==-1&&j!==i)return
+    const button=document.createElement('button')
+    button.innerHTML='<small>— &nbsp; 0'+(j+1)+' &nbsp; —</small>'+name
+    button.onclick=()=>select(j,selected===j?!portrait:portrait)
+    labels.append(button)
+  })
+  allBtn.setAttribute('aria-pressed',i===-1)
+  detailBtn.setAttribute('aria-pressed',portrait)
+  render()
+}
+allBtn.onclick=()=>select(-1)
+detailBtn.onclick=()=>select(selected===-1?0:selected,!portrait)
+document.getElementById('prev').onclick=()=>select(selected<=0?4:selected-1,portrait)
+document.getElementById('next').onclick=()=>select((selected+1)%5,portrait)
+document.getElementById('reset').onclick=()=>select(selected)
+let drag
+canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY,0];canvas.setPointerCapture(e.pointerId)}
+canvas.onpointermove=e=>{
+  if(!drag)return
+  const dx=e.clientX-drag[0],dy=e.clientY-drag[1]
+  yaw+=dx*.012;tilt=Math.max(-1.3,Math.min(1.3,tilt+dy*.008))
+  drag=[e.clientX,e.clientY,drag[2]+Math.abs(dx)+Math.abs(dy)];render()
+}
+canvas.onpointerup=e=>{
+  if(drag&&drag[2]<5)select(selected===-1?Math.max(0,Math.min(4,Math.round((e.offsetX-canvas.clientWidth/2)*5/span)+2)):selected,selected!==-1&&!portrait)
+  drag=null
+}
+canvas.onpointercancel=()=>drag=null
+canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.7,Math.min(3.2,zoom*Math.exp(-e.deltaY*.0018)));render()}
+onkeydown=e=>{
+  if(e.key==='Escape')select(-1)
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){yaw+=e.key==='ArrowLeft'?-.18:.18;render()}
+}
+onresize=render
+select(selected)
+</script>
+</html>
