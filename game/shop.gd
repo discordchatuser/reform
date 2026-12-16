@@ -1,0 +1,241 @@
+extends Node3D
+
+const DARK = "391e23"
+const WOOD = "70402e"
+const HONEY = "ac6841"
+const GOLD = "d69b54"
+const PAGE = "ffde9c"
+const WINE = "873440"
+const TEAL = "276362"
+const BINDINGS = [WINE, TEAL, "53405a", "764527", "966040", "384361"]
+var materials := {}
+var rng := RandomNumberGenerator.new()
+var illustration := Node3D.new()
+var press := Node3D.new()
+var active_page := -1
+var ink := []
+var stamp: Tween
+
+func mesh(parent, shape, p, color, glow = false):
+	var item = MeshInstance3D.new()
+	item.mesh = shape
+	var key = color + ("+" if glow else "")
+	if not materials.has(key):
+		var mat = StandardMaterial3D.new()
+		mat.albedo_color = Color(color)
+		mat.roughness = 0.82
+		if glow:
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		materials[key] = mat
+	item.material_override = materials[key]
+	parent.add_child(item)
+	item.position = p
+	return item
+
+func box(parent, p, size, color, glow = false):
+	var shape = BoxMesh.new()
+	shape.size = size
+	return mesh(parent, shape, p, color, glow)
+
+func tube(parent, p, radius, height, color, top = -1.0):
+	var shape = CylinderMesh.new()
+	shape.radial_segments = 16
+	shape.bottom_radius = radius
+	shape.top_radius = radius if top < 0 else top
+	shape.height = height
+	return mesh(parent, shape, p, color)
+
+func orb(parent, p, r, color, glow = false):
+	var shape = SphereMesh.new()
+	shape.radial_segments = 12
+	shape.rings = 6
+	shape.radius = r
+	shape.height = r*2
+	return mesh(parent, shape, p, color, glow)
+
+func group(parent, p):
+	var node = Node3D.new()
+	parent.add_child(node)
+	node.position = p
+	return node
+
+func _ready():
+	rng.seed = 1525
+	var camera = Camera3D.new()
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.keep_aspect = Camera3D.KEEP_WIDTH
+	camera.size = 6.65
+	camera.position = Vector3(0, 2.4, 8)
+	add_child(camera)
+	camera.look_at(Vector3(0, 0.14, 0))
+	var env = Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color("33232a")
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("ffe3d4")
+	env.ambient_light_energy = 0.34
+	camera.environment = env
+	env.fog_enabled = true
+	env.fog_light_color = Color("24132a")
+	env.fog_density = .035
+	env.fog_mode = Environment.FOG_MODE_DEPTH
+	env.fog_depth_begin = 8.35
+	env.fog_depth_end = 13.2
+	var key = DirectionalLight3D.new()
+	add_child(key)
+	key.rotation_degrees = Vector3(-51, -29, 0)
+	key.light_color = Color("ffebd2")
+	key.light_energy = 0.46
+	key.shadow_enabled = true
+	key.directional_shadow_max_distance = 16
+	key.shadow_opacity = .92
+	furnish()
+	for s in [-1, 1]:
+		var figure = (preload("res://models/martin-luther.glb") if s < 0 else preload("res://models/erasmus-of-rotterdam.glb")).instantiate()
+		figure.name = "Luther" if s < 0 else "Erasmus"
+		add_child(figure)
+		figure.position = Vector3(s*1.58, .131, -.12)
+		figure.scale = Vector3.ONE*.947
+		figure.rotation.y = -s*.26
+		book(self, Vector3(s*1.58, .065, -.12), 1.05, .13, .84, WINE if s < 0 else TEAL).rotation.y = -.13*s
+		candle(Vector3(s*2.45, 0, .24), .68 if s < 0 else .46)
+		candle(Vector3(s*2.71, 0, .06), .36 if s < 0 else .82)
+		var angle = -s*.085
+		var half = book(self, Vector3(s*.5, .104, .16), .99, .14, 1.03, DARK)
+		half.rotation.z = angle
+		box(half, Vector3(0,.078,0), Vector3(.972,.016,1.014), PAGE)
+		for i in 5:
+			ink.append(box(half, Vector3(0,.088,.12+.073*i), Vector3(.74-i%3*.08,.003,.02), WOOD))
+	box(self, Vector3(0,.213,.25), Vector3(.026,.015,1.26), WINE)
+	add_child(illustration)
+	illustration.position = Vector3(0,.19,0)
+	print_page(0,0)
+
+func book(parent, p, width, height, depth, cover):
+	var node = group(parent,p)
+	box(node,Vector3.ZERO,Vector3(width*.97,height*.8,depth*.96),"d6aa75")
+	for s in [-1,1]:
+		box(node,Vector3(0,s*height*.44,0),Vector3(width,height*.12,depth),cover)
+	box(node,Vector3(-width*.48,0,0),Vector3(.045,height,depth),cover)
+	return node
+
+func candle(p, height):
+	var holder = group(self,p)
+	tube(holder,Vector3(0,.04,0),.15,.08,GOLD,.1)
+	tube(holder,Vector3(0,.12,0),.06,.13,HONEY,.04)
+	tube(holder,Vector3(0,.19,0),.13,.045,GOLD,.15)
+	tube(holder,Vector3(0,.21+height*.5,0),.076,height,"ffdc99")
+	orb(holder,Vector3(0,.285+height,0),.039,"fff6b0",true).scale.y = 2.1
+	var light = OmniLight3D.new()
+	holder.add_child(light)
+	light.position = Vector3(0,.33+height,0)
+	light.light_color = Color("ffad53")
+	light.light_energy = .57
+	light.omni_range = 1.51
+
+func furnish():
+	for i in 12:
+		box(self,Vector3(0,-.087,i*.31-1.55),Vector3(9,.17,.305),["8a4b33","84432f","915136"][i%3])
+	box(self,Vector3(0,1,-3.45),Vector3(10,6,.24),"46292a")
+	for s in [-1,1]:
+		for x in [1.18,2.35,3.48]:
+			box(self,Vector3(s*x,1,-3.02),Vector3(.12,4,.46),DARK)
+		for y in [-.23,.51,1.25,1.99]:
+			box(self,Vector3(s*2.34,y,-3.02),Vector3(2.38,.09,.57),WOOD)
+			box(self,Vector3(s*2.34,y,-2.73),Vector3(2.39,.025,.024),HONEY)
+			for x in [1.27,2.44]:
+				for i in 8:
+					var h = rng.randf_range(.39,.64)
+					var spine = group(self,Vector3(s*(x+i*.128),y+.05+h*.5,-3))
+					box(spine,Vector3.ZERO,Vector3(.115,h,.35),BINDINGS[rng.randi_range(0,5)])
+					for at in [-.36,.29]:
+						box(spine,Vector3(0,h*at,.179),Vector3(.115,.018,.01),HONEY)
+	# A leaded window behind the press.
+	box(self,Vector3(0,1,-3.22),Vector3(2.2,3.6,.04),"395060",true)
+	for i in range(-4,5):
+		box(self,Vector3(.25*i,1,-3.16),Vector3(.024,3.6,.03),DARK)
+		box(self,Vector3(0,.29*i+1,-3.16),Vector3(2.24,.023,.03),DARK)
+	for s in [-1,1]:
+		box(self,Vector3(s*.97,.86,-1.63),Vector3(.14,2.75,.27),WOOD)
+		box(self,Vector3(s*.97,1.34,-1.63),Vector3(.195,.075,.3),GOLD)
+	for y in [.16,1.62]:
+		box(self,Vector3(0,y,-1.63),Vector3(2.24,.19,.46),WOOD)
+		box(self,Vector3(0,y+.064,-1.39),Vector3(2.22,.02,.012),GOLD)
+	add_child(press)
+	tube(press,Vector3(0,1.55,-1.6),.105,1.62,DARK)
+	for i in 11:
+		tube(press,Vector3(0,.95+i*.064,-1.6),.123,.031,HONEY)
+	box(press,Vector3(0,.88,-1.62),Vector3(1.53,.13,.61),WOOD)
+	box(press,Vector3(0,.797,-1.62),Vector3(1.42,.045,.57),DARK)
+	box(press,Vector3(.38,1.245,-1.55),Vector3(1.37,.05,.072),HONEY).rotation.z = .15
+	orb(press,Vector3(1.05,1.34,-1.55),.073,GOLD)
+	for i in 4:
+		book(self,Vector3(-3,.072+i*.146,.23),.84,.145,.68,BINDINGS[i]).rotation.y = .14*i
+	tube(self,Vector3(2.99,.11,.21),.145,.22,"20202b",.092)
+	tube(self,Vector3(2.99,.23,.21),.095,.05,GOLD)
+	var quill = group(self,Vector3(2.99,.25,.21))
+	quill.rotation.z = -.24
+	tube(quill,Vector3(0,.52,0),.011,1.04,PAGE)
+	orb(quill,Vector3(0,.69,0),.098,PAGE).scale = Vector3(1,3.75,.25)
+
+func print_page(index, marks):
+	for i in ink.size():
+		ink[i].visible = i < marks
+	if active_page != index:
+		active_page = index
+		for child in illustration.get_children():
+			child.queue_free()
+		match index:
+			0: apple()
+			1: type_blocks()
+			2: twins()
+		illustration.scale.y = .02
+		create_tween().tween_property(illustration,"scale:y",1.0,.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if marks > 0:
+		if stamp: stamp.kill()
+		stamp = create_tween()
+		stamp.tween_property(press,"position:y",-.43,.2)
+		stamp.tween_property(press,"position:y",0.0,.25)
+
+func apple():
+	var tree = group(illustration,Vector3(.47,0,-.08))
+	tube(tree,Vector3(0,.29,0),.065,.6,WOOD,.034)
+	for i in range(-1,2):
+		orb(tree, Vector3(.19*i,.62-abs(i)*.113,0),.226,"49744a" if i else "62884a")
+	for p in [Vector3(.19,.49,.23),Vector3(.02,.66,.212),Vector3(-.28,.42,.18)]:
+		orb(tree,p,.063,"e63e34")
+	for i in 2:
+		var person = group(illustration,Vector3(-.59+i*.38,0,.08))
+		person.scale = Vector3.ONE*(.62 if i else 1.0)
+		tube(person,Vector3(0,.28,0),.16,.46,TEAL if i else WINE,.079)
+		orb(person,Vector3(0,.61,0),.121,"ffcb87")
+		box(person,Vector3(.146,.411,.03),Vector3(.33,.067,.071),GOLD).rotation.z = .34 if i else -.45
+		tube(person,Vector3(0,.694,0),.137,.07,WOOD,.074)
+	orb(illustration,Vector3(.09,.087,.11),.091,"dc3625")
+
+func type_blocks():
+	for s in [-1,1]:
+		var piece = group(illustration,Vector3(s*.409,.283,0))
+		piece.rotation.y = -.27*s
+		box(piece,Vector3.ZERO,Vector3(.773,.561,.16),DARK)
+		box(piece,Vector3(0,0,.084),Vector3(.728,.51,.02),WINE if s<0 else TEAL)
+		var label = Label3D.new()
+		label.text = "OUGHT" if s<0 else "CAN"
+		label.font_size = 72
+		label.pixel_size = .0024
+		label.outline_size = 0
+		label.modulate = Color(PAGE)
+		piece.add_child(label)
+		label.position.z = .102
+
+func twins():
+	for s in [-1,1]:
+		var cradle = group(illustration,Vector3(.496*s,.066,.04))
+		cradle.rotation.y = -.45*s
+		box(cradle,Vector3(0,.124,0),Vector3(.5,.075,.35),PAGE)
+		for side in [-1,1]:
+			box(cradle,Vector3(.26*side,.21,0),Vector3(.05,.427,.41),WOOD)
+			box(cradle,Vector3(0,.23,.19*side),Vector3(.56,.129,.04),HONEY)
+			orb(cradle,Vector3(.26*side,.436,0),.056,GOLD)
+	box(illustration,Vector3(0,.53,-.12),Vector3(.5,.33,.04),PAGE)
+	orb(illustration,Vector3(0,.488,-.07),.074,WINE)
