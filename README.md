@@ -6,6 +6,8 @@ Enter a Renaissance print shop as Martin Luther. Interpret a passage, answer Era
 
 ![Luther and Erasmus in the print shop](Chapter.png)
 
+The chapter loops a vocal-free arrangement of [A Mighty Fortress Is Our God](game/fortress.ogg) for synthesized flute, organ and plucked strings. The tune and harmonies follow the public-domain [Open Hymnal score](https://openhymnal.org/Lyrics/A_Mighty_Fortress_Is_Our_God-Ein_Feste_Burg_Isorhythmic.html).
+
 ### Play offline
 
 Open the root project.godot in Godot 4.5.1 and press F5. The five character models are already included. Node is only needed to regenerate the gallery.

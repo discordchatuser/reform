@@ -1,10 +1,16 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource path="res://game/shop.gd" type="Script" id="1_shop"]
 [ext_resource path="res://game/debate.gd" type="Script" id="2_debate"]
+[ext_resource path="res://game/fortress.ogg" type="AudioStream" id="3_hymn"]
 
 [node name="PrintShop" type="Node3D"]
 script = ExtResource("1_shop")
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_hymn")
+volume_db = -10.0
+autoplay = true
 
 [node name="Debate" type="Control" parent="."]
 layout_mode = 3

@@ -9,7 +9,8 @@ if [ "${2:-}" = macOS ]; then
     lipo "$app/Contents/MacOS/Reformation" -verify_arch arm64 x86_64
     log=$(mktemp)
     trap 'rm -f "$log"' EXIT
-    "$app/Contents/MacOS/Reformation" --audio-driver Dummy --quit-after 15 >"$log" 2>&1
+    "$app/Contents/MacOS/Reformation" --audio-driver Dummy --script "$PWD/tests/music.gd" --quit-after 900 >"$log" 2>&1 || { cat "$log"; exit 1; }
     cat "$log"
+    grep -q 'Background music check: true' "$log"
     if grep -Eq 'ERROR|SCRIPT ERROR|Failed to load' "$log"; then exit 1; fi
 fi

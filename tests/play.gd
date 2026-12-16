@@ -72,6 +72,8 @@ func play():
 	ui = game.get_node("Debate")
 	await inspect()
 	check(game.has_node("Luther") and game.has_node("Erasmus"),"missing models")
+	var music = game.get_node("Music")
+	check(music.playing and music.stream.loop and music.volume_db < 0,"background hymn")
 	for pass_index in 2:
 		pointer = pass_index==1
 		await step(0,"scene")
@@ -108,8 +110,11 @@ func play():
 		await step(0,"book")
 		await step(0,"intro")
 		check(ui.printed.is_empty() and ui.page==0 and ui.draft=="","stale replay")
+		check(music.playing,"music stopped on replay")
+	music.stop()
 	game.queue_free()
-	await process_frame
+	# Let the audio mixer release the playing stream before the test process exits.
+	await create_timer(.35).timeout
 	await process_frame
 	print("Game input transitions: ",steps,". Passed: ",not failed)
 	quit(1 if failed else 0)
