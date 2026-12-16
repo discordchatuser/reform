@@ -13,7 +13,9 @@ The chapter loops a vocal-free arrangement of [A Mighty Fortress Is Our God](gam
 Open the root project.godot in Godot 4.5.1 and press F5. The five character models are already included. Node is only needed to regenerate the gallery.
 
 - Click a response or use the number keys. Use Tab and Enter to move and select.
-- Choose **Source notes** or press N to compare the writers. Escape returns to the current page.
+- Read at your own pace. Use the page buttons or ← and → to turn pages. Each round shows the Bible passage first, then Erasmus and Luther side by side.
+- Choose **Reading room** or press N during a question to reread the sources. Escape returns you to the question. While typing, use the button to keep your draft.
+- **Read aloud** uses a local English voice when available. The hymn softens during speech and returns when you pause, stop, turn the page or finish listening.
 - Revise any mistaken line. The final reader accepts a choice or a sentence of your own. Writing is compared locally with an example and disappears on replay or exit.
 
 ### Check and export
@@ -30,11 +32,19 @@ godot --headless --export-release macOS build/Reformation.app
 
 The preset produces an ad-hoc signed universal Mac build for local testing. This build is not notarized. Windows and Linux exports have not been tested.
 
-### Reading
+After exporting, run `sh tests/check.sh godot macOS` to check gameplay, signing, music and narration. You may hear a short sample if your Mac has an English voice.
 
-- [Erasmus, On Free Will](https://www.lastchristian.com/luther/vol-18/87-67-desid-erasmus-diatribe-or-treatise-on-the-free-will-of-man-against-luther/) discusses the child and the apple, the commands of Moses and the brothers Jacob and Esau.
-- Luther answers on [necessity and willingness](https://www.ccel.org/ccel/luther/bondage.ix.xvii.html), [the commands of Moses](https://www.ccel.org/ccel/luther/bondage.xi.xviii.html) and [Jacob and Esau](https://ccel.org/ccel/luther/bondage/bondage.xii.xxiv.html).
-- The [Stanford Encyclopedia of Philosophy](https://plato.stanford.edu/entries/luther/) provides historical context. The [Godot Engine license](https://godotengine.org/license/) covers the engine.
+### Reading room sources
+
+Each round starts with the [World English Bible, Protestant edition](https://ebible.org/engwebp/). The numbered verses come from the publisher’s [verse-by-verse text](https://ebible.org/Scriptures/engwebp_vpl.zip). The game supplies its own English translations of Erasmus from the [Basel 1524 Latin edition](https://www.e-rara.ch/download/pdf/288268.pdf). Page numbers refer to the PDF. The Luther excerpts follow the English edition at the Christian Classics Ethereal Library (CCEL). Ellipses mark shortened selections.
+
+| Theme | Scripture | Erasmus, *On the Freedom of the Will* | Luther, *The Bondage of the Will* |
+| --- | --- | --- | --- |
+| Grace | [Philippians 2:12–13](https://ebible.org/engwebp/PHP02.htm) | [The child and the apple, p. 88](https://www.e-rara.ch/download/pdf/288268.pdf#page=88) | [§ XXV](https://www.ccel.org/ccel/luther/bondage.ix.xvii.html) |
+| Ability | [Deuteronomy 30:15–20](https://ebible.org/engwebp/DEU30.htm) | [The fork in the road, p. 33](https://www.e-rara.ch/download/pdf/288268.pdf#page=33) | [§ LVIII](https://www.ccel.org/ccel/luther/bondage.xi.xviii.html) |
+| Election | [Genesis 25:23](https://ebible.org/engwebp/GEN25.htm) and [Romans 9:10–16](https://ebible.org/engwebp/ROM09.htm) | [Jacob and Esau, p. 55](https://www.e-rara.ch/download/pdf/288268.pdf#page=55) | [§ XCIX](https://ccel.org/ccel/luther/bondage/bondage.xii.xxiv.html) |
+
+The [Stanford Encyclopedia of Philosophy](https://plato.stanford.edu/entries/luther/) provides historical context. The [Godot Engine license](https://godotengine.org/license/) covers the engine.
 
 ## Character studies
 

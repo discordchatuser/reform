@@ -12,5 +12,6 @@ if [ "${2:-}" = macOS ]; then
     "$app/Contents/MacOS/Reformation" --audio-driver Dummy --script "$PWD/tests/music.gd" --quit-after 900 >"$log" 2>&1 || { cat "$log"; exit 1; }
     cat "$log"
     grep -q 'Background music check: true' "$log"
+    grep -Eq 'Narration and hymn volume check: true|Speech skipped' "$log"
     if grep -Eq 'ERROR|SCRIPT ERROR|Failed to load' "$log"; then exit 1; fi
 fi

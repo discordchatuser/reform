@@ -22,7 +22,7 @@ func inspect():
 	for c in ui.paper.get_children():
 		var rect = c.get_rect()
 		check(rect.end.x<=1441 and rect.end.y<=900, str(rect)+" outside viewport: "+c.text)
-		if rect.position.y>530:
+		if ui.reader.visible or rect.position.y>530:
 			for other in boxes:
 				check(not other.intersects(rect),"overlap: "+c.text)
 			boxes.append(rect)
@@ -55,7 +55,43 @@ func step(index, expected):
 	if failed:
 		quit(1)
 
+func navigate(label, code):
+	if pointer:
+		for c in ui.paper.get_children():
+			if c is Button and c.text.contains(label):
+				click(c)
+				await inspect()
+				return
+		check(false,"missing "+label)
+	else:
+		key(code)
+		await inspect()
+
+func revisit():
+	var stage = ui.stage
+	var page = ui.page
+	await navigate("Reading room",KEY_N)
+	check(ui.notes and ui.reader.visible,"reading room inaccessible")
+	await navigate("Return to debate",KEY_ESCAPE)
+	check(not ui.notes and not ui.reader.visible and ui.stage==stage and ui.page==page,"lost place")
+
+func read_round(r):
+	await step(0,"reading")
+	check(ui.reader.voice.is_empty() and ui.reader.listen==null,"expected headless fallback")
+	for s in r.scripture.size():
+		check(ui.reader.spread==s,"wrong spread")
+		for leaf in r.scripture[s]:
+			for verse in leaf[1].split("\n"):
+				check(ui.reader.passage.contains(verse.split("  ",true,1)[1]),"missing verse")
+		await navigate("→",KEY_RIGHT)
+	check(ui.reader.passage.contains(r.erasmus[1]) and ui.reader.passage.contains(r.luther[1]),"missing author")
+	await navigate("Previous",KEY_LEFT)
+	check(ui.reader.spread==r.scripture.size()-1,"previous page")
+	await step(0,"reading")
+	await step(0,"evidence")
+
 func exercise(field,correct,count,after):
+	await revisit()
 	if not pointer:
 		for i in count:
 			if i==correct: continue
@@ -80,15 +116,7 @@ func play():
 		for p in 3:
 			var r = Text.ROUNDS[p]
 			check(game.active_page==p and game.illustration.get_child_count()>0,"illustration missing")
-			if pointer: click(ui.paper.get_child(-2))
-			else: key(KEY_N)
-			await inspect()
-			check(ui.notes,"notes inaccessible")
-			if pointer: click(ui.actions[0])
-			else: key(KEY_ESCAPE)
-			await inspect()
-			check(not ui.notes,"notes still open")
-			await step(0,"evidence")
+			await read_round(r)
 			await exercise("evidence",r.premise,3,"reply")
 			await exercise("reply",r.answer,3,"counter")
 			await exercise("counter",r.fair,2,"printed")
@@ -99,6 +127,9 @@ func play():
 			await step(1,"write")
 			await step(0,"write")
 			ui.writing.insert_text_at_caret("Grace is necessary. What gives us the will to respond?")
+			await process_frame
+			await revisit()
+			check(ui.writing.text.begins_with("Grace is necessary"),"lost draft")
 			await step(0,"end")
 			check(ui.proof.begins_with("Grace is necessary"),"lost sentence")
 		else:

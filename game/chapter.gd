@@ -1,14 +1,19 @@
 extends RefCounted
 
-const INTRO = "A dramatization of a debate in print. Erasmus published On Free Will in 1524. Luther answered with The Bondage of the Will in 1525. Their meeting here is imagined. All dialogue and readings are paraphrases."
-const MISSION = "Play Martin Luther. The printer needs three pages before the ink dries. Read each passage, reply to Erasmus and give his objection a fair hearing. You can revise every line."
+const INTRO = "A dramatization of a debate in print. Erasmus published On Free Will in 1524. Luther answered with The Bondage of the Will in 1525. The dialogue is imagined. The reading room separates Scripture and translated excerpts from commentary."
+const MISSION = "Play Martin Luther. Prepare three pages for the printer at your own pace. Read each passage, reply to Erasmus and give his objection a fair hearing. You can revise every line."
+const BIBLE = "World English Bible"
+const ERASMUS = "On the Freedom of the Will"
+const LUTHER = "The Bondage of the Will"
+const ERASMUS_EDITION = "New translation from Latin  ·  Basel, 1524  ·  e-rara PDF p. %d"
+const LUTHER_EDITION = "English translation  ·  CCEL edition  ·  § %s"
 const ROUNDS = [
 	{
 		"title": "The child and the apple",
 		"topic": "Grace and cooperation",
 		"scene": "A child falls. His father lifts him, points to an apple and supports him all the way to it. The child reaches out. His father places the fruit in his hand.",
 		"verse": "Philippians 2:12–13",
-		"reading": "Paul urges his readers to work out their salvation with reverence. Then he gives a reason. God is at work in them, shaping both their willing and their doing.",
+		"reading": "Read Paul’s appeal in verse 12 alongside his reason in verse 13. Who is acting in each verse?",
 		"prompt": "The apprentice has room for one sentence beside the picture. Which preserves both parts of Paul’s thought?",
 		"evidence": [
 			["God starts helping once people decide to act.", "Look at what God shapes in the second sentence. It includes the desire to act."],
@@ -24,23 +29,26 @@ const ROUNDS = [
 		],
 		"answer": 2,
 		"argument": "For Luther, the Spirit changes what a person wants. The person then comes willingly. For Erasmus, grace enables a response in which the person can cooperate or resist. Both deny that the child earned the gift alone.",
-		"challenge": "Erasmus leaves a note in the margin. Which claim would he sign?",
+		"challenge": "Both writers affirm the child’s dependence. Where do their arguments divide?",
 		"counter": [
-			["I can give the father all the credit and still let the child refuse his hand.", "Exactly. Erasmus leaves a real, dependent response to the child. Luther challenges the power assigned to that response."],
-			["I reserve the first unaided step for the child. Grace rewards it.", "The father raised the child before the first step. Erasmus even gives him credit for showing the fruit."]
+			["Erasmus allows a response that can resist. Luther asks who changes the will itself.", "Erasmus gives the child a dependent part. Luther traces the change of desire to the Spirit."],
+			["Erasmus gives the child the first unaided step. Luther alone thinks the father helps.", "Erasmus says the child owes everything to the father. Look again at what the child does with that help."]
 		],
 		"fair": 0,
-		"source": "Erasmus • On Free Will (1524)\nFind the father and the apple near the conclusion. The father lifts, directs, supports and rewards. Erasmus asks what the child could boast about, then considers whether the child could resist.",
-		"reply_source": "Luther • The Bondage of the Will (1525)\nIn the reply on necessity and compulsion, look for the will changed by the Spirit. Luther describes a person acting gladly once changed. He disputes the power to make that change oneself.",
-		"gloss": "Grace means God’s freely given help. Cooperation here asks what share, if any, a person’s own choice has in turning to God. The apple is Erasmus’s illustration. Paul does not mention it."
+		"gloss": "Grace means God’s freely given help. Cooperation here asks what share, if any, a person’s own choice has in turning to God. The apple is Erasmus’s illustration. Paul does not mention it.",
+		"scripture": [
+			[["Philippians 2:12", "12  So then, my beloved, even as you have always obeyed, not only in my presence, but now much more in my absence, work out your own salvation with fear and trembling."], ["Philippians 2:13", "13  For it is God who works in you both to will and to work for his good pleasure."]]
+		],
+		"erasmus": [88, "And yet the child did something. Still, the child has no grounds for boasting of its own strength, since it owes everything to the father.", "In the story of the apple, the father lifts the child and supports every step. What kind of action can the child still claim?"],
+		"luther": ["XXV", "… the will, being changed and sweetly breathed on by the Spirit of God, desires and acts, not from compulsion, but responsively, from pure willingness …", "Luther grants that a person acts willingly. He locates the change in what a person wants in the work of the Spirit."]
 	},
 	{
 		"title": "An impossible command?",
 		"topic": "Obligation and ability",
 		"scene": "The apprentice sets two words in lead. One reads OUGHT. One reads CAN. He has a single space left in the margin of Moses’ speech. He asks whether either word would do.",
 		"verse": "Deuteronomy 30:15–20",
-		"reading": "Moses sets life and death before Israel. He calls the people to choose life, love the Lord and hold fast to him. The appeal reaches beyond them to their children.",
-		"prompt": "Set the first piece of type. What does the command itself tell the reader directly?",
+		"reading": "Return to Moses’ appeal in verse 19. Which word belongs in the margin beside the command to choose life?",
+		"prompt": "What does the command itself tell the reader directly?",
 		"evidence": [
 			["OUGHT. Moses calls the people to choose life.", "You have set the command. Whether it also proves ability is precisely the next dispute."],
 			["CAN. Moses explains the source of their power to obey.", "Find the words that tell you where the power comes from. The passage as printed gives an appeal."],
@@ -55,25 +63,29 @@ const ROUNDS = [
 		],
 		"answer": 0,
 		"argument": "Luther distinguishes bondage from being dragged against your will. A miser may love his money and freely cling to it, yet be unable to change that love by deciding to. This helps explain willing action. Erasmus still asks whether blame is just.",
-		"challenge": "A reader replies that the miser wanted the money. Which objection can Erasmus still raise?",
+		"challenge": "What divides Erasmus’s two roads from Luther’s reading of the command?",
 		"counter": [
-			["A miser who wants the coin must be physically restrained.", "The miser is holding on gladly. Think about blame, even if nobody is holding his hand."],
-			["Why hold him guilty if he could never respond otherwise?", "Yes. Identifying a desire as his own leaves Erasmus’s question about accountability open. The distinction alone cannot settle it."]
+			["Erasmus says Moses issued a command. Luther denies Moses commanded anything.", "Both call it a command. Compare what they think it tells us about the hearer."],
+			["Erasmus infers a real choice. Luther says the command alone cannot establish ability.", "Yes. Both hear an obligation. They dispute the inference from what we ought to do to what we can do."]
 		],
 		"fair": 1,
-		"source": "Erasmus • On Free Will (1524)\nIn the discussion of Old Testament commands, follow his appeal to choosing life. He asks how calls, warnings and judgments can make sense if the human response counts for nothing.",
-		"reply_source": "Luther • The Bondage of the Will (1525)\nIn the answer on Moses and imperatives, Luther separates what should be done from what can be done. Compare his distinction between compulsion and necessity. The miser is our illustration.",
-		"gloss": "Obligation concerns what I owe. Ability concerns what I can do. Compulsion means being made to act against my will. The two writers dispute the move from an obligation to an ability in matters of salvation."
+		"gloss": "Obligation concerns what I owe. Ability concerns what I can do. Compulsion means being made to act against my will. The two writers dispute the move from an obligation to an ability in matters of salvation.",
+		"scripture": [
+			[["Deuteronomy 30:15–16", "15  Behold, I have set before you today life and prosperity, and death and evil.\n16  For I command you today to love the LORD your God, to walk in his ways and to keep his commandments, his statutes, and his ordinances, that you may live and multiply, and that the LORD your God may bless you in the land where you go in to possess it."], ["Deuteronomy 30:17–18", "17  But if your heart turns away, and you will not hear, but are drawn away and worship other gods, and serve them,\n18  I declare to you today that you will surely perish. You will not prolong your days in the land where you pass over the Jordan to go in to possess it."]],
+			[["Deuteronomy 30:19", "19  I call heaven and earth to witness against you today that I have set before you life and death, the blessing and the curse. Therefore choose life, that you may live, you and your descendants,"], ["Deuteronomy 30:20", "20  to love the LORD your God, to obey his voice, and to cling to him; for he is your life, and the length of your days, that you may dwell in the land which the LORD swore to your fathers, to Abraham, to Isaac, and to Jacob, to give them."]]
+		],
+		"erasmus": [33, "It would be absurd to say ‘Choose’ to someone who had no power to turn either way. It would be like telling someone at a fork in the road, ‘You see two roads. Take whichever you wish,’ when only one was open.", "For Erasmus, a genuine invitation implies a meaningful choice. He still regards grace as necessary."],
+		"luther": ["LVIII", "… the passages of Scripture adduced by you are imperative, and neither prove any thing, nor determine any thing concerning the ability of man …", "An imperative is a command. Luther asks whether the command alone proves that its hearer can carry it out."]
 	},
 	{
 		"title": "Before the twins were born",
 		"topic": "Election and merit",
-		"scene": "Two empty cradles stand beside a sealed promise. The apprentice has mixed up the strips for Rebecca’s story. A reader asks what God could have seen in Jacob that Esau lacked.",
+		"scene": "Two empty cradles stand beside a sealed promise. The apprentice has mixed up the strips for Rebekah’s story. A reader asks what God could have seen in Jacob that Esau lacked.",
 		"verse": "Genesis 25:23  ·  Romans 9:10–16",
-		"reading": "Rebecca hears that the older will serve the younger. Paul stresses that the twins had yet to be born or to do good or evil. He connects God’s purpose in election with the one who calls.",
+		"reading": "Read the promise in Genesis beside Paul’s account of when it was made in Romans 9.",
 		"prompt": "Put the three strips in order. Which sequence preserves the timing Paul emphasizes?",
 		"evidence": [
-			["Birth → promise → deeds", "The promise reaches Rebecca during her pregnancy. Move it before the birth."],
+			["Birth → promise → deeds", "The promise reaches Rebekah during her pregnancy. Move it before the birth."],
 			["Birth → deeds → promise", "Paul deliberately takes both deeds and birth out of the picture before the promise."],
 			["Promise → birth → deeds", "The promise comes first. Now consider what the promise is about. That is a separate question."]
 		],
@@ -86,15 +98,19 @@ const ROUNDS = [
 		],
 		"answer": 1,
 		"argument": "Luther sees Paul using the twins to rule out human merit as the ground of election. Even if the service were earthly, he argues, neither brother earned the decree. Erasmus asks whether an earthly role settles a person’s eternal destiny.",
-		"challenge": "A broadside claims the twins’ birth order proves which brother is saved. What is Erasmus’s strongest correction?",
+		"challenge": "Both agree that the promise came first. What different questions do the writers press?",
 		"counter": [
-			["Serving another person and being excluded from eternal life are different things.", "Yes. Separating what the promise concerns from when it was made lets a reader see where they actually disagree."],
-			["God waited for both brothers to grow up before choosing.", "That contradicts the common chronology. Erasmus questions the scope of the promise."]
+			["Erasmus asks what was promised. Luther asks whether either brother earned it.", "Yes. Erasmus distinguishes service from salvation. Luther presses the absence of merit before birth."],
+			["Erasmus asks which brother was born first. Luther asks which one worked harder.", "The birth order is given. Look for Erasmus’s point about service and Luther’s question about merit."]
 		],
 		"fair": 0,
-		"source": "Erasmus • On Free Will (1524)\nSee the discussion of Jacob and Esau after Pharaoh. Erasmus distinguishes a temporal condition such as service or poverty from exclusion from eternal blessedness. Read Genesis 25:23 alongside Romans 9.",
-		"reply_source": "Luther • The Bondage of the Will (1525)\nIn the answer on Jacob and Esau after Pharaoh, Luther takes up the temporal reading and presses Paul’s contrast between deeds and the one who calls. Follow Romans 9:11–16 through the reference to mercy.",
-		"gloss": "Election means God’s choosing. Merit is a claim to have earned a benefit. Temporal describes something within earthly history. Ask two questions of a promise. When was it made? What was promised?"
+		"gloss": "Election means God’s choosing. Merit is a claim to have earned a benefit. Temporal describes something within earthly history. Ask two questions of a promise. When was it made? What was promised?",
+		"scripture": [
+			[["Genesis 25:23", "23  The LORD said to her, “Two nations are in your womb. Two peoples will be separated from your body. The one people will be stronger than the other people. The elder will serve the younger.”"], ["Romans 9:10–12", "10  Not only so, but Rebekah also conceived by one, by our father Isaac.\n11  For being not yet born, neither having done anything good or bad, that the purpose of God according to election might stand, not of works, but of him who calls,\n12  it was said to her, “The elder will serve the younger.”"]],
+			[["Romans 9:13–14", "13  Even as it is written, “Jacob I loved, but Esau I hated.”\n14  What shall we say then? Is there unrighteousness with God? May it never be!"], ["Romans 9:15–16", "15  For he said to Moses, “I will have mercy on whom I have mercy, and I will have compassion on whom I have compassion.”\n16  So then it is not of him who wills, nor of him who runs, but of God who has mercy."]]
+		],
+		"erasmus": [55, "But this saying does not properly concern a person’s salvation. For God can will that someone be a servant or poor, willingly or unwillingly, without that person being excluded from eternal salvation.", "Erasmus asks what the promise to Rebekah concerns. Can an earthly role tell us a person’s eternal destiny?"],
+		"luther": ["XCIX", "The question here, is not, whether that servitude pertained unto salvation, but from what merit it was imposed on him who had not deserved it.", "Luther accepts the earthly reading for the sake of argument. Could either brother have earned his place before birth?"]
 	}
 ]
 

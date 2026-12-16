@@ -13,6 +13,7 @@ var sans := SystemFont.new()
 var actions := []
 var page := 0
 var stage := "intro"
+var reader = preload("reader.gd").new()
 var notes := false
 var help_open := false
 var next_label: String
@@ -29,12 +30,14 @@ func _ready():
 	serif.font_names = PackedStringArray(["Georgia","Palatino","Times New Roman","DejaVu Serif"])
 	sans.font_names = PackedStringArray(["Avenir Next","Helvetica Neue","Segoe UI","DejaVu Sans"])
 	sans.font_weight = 650
+	add_child(reader)
 	add_child(paper)
 	paper.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	get_parent().ready.connect(refresh, CONNECT_ONE_SHOT)
 
 func _draw():
+	if reader.visible: return
 	draw_rect(Rect2(0,0,1440,69),INK)
 	draw_rect(Rect2(0,67,1440,2),GOLD)
 	draw_rect(Rect2(0,523,1440,377),TINT)
@@ -119,94 +122,97 @@ func aside(text, heading="PRINTER’S NOTE"):
 	caption(text,736,608,644,19 if text.length()>215 else 21,INK)
 
 func go(next):
+	reader.spread = 0
 	stage = next
 	notes = false
 	refresh()
 
-func refresh():
+func clear_paper():
+	if writing: draft = writing.text
 	for child in paper.get_children():
 		paper.remove_child(child)
 		child.queue_free()
 	actions.clear()
 	writing = null
+
+func refresh():
+	clear_paper()
+	queue_redraw()
+	if notes or stage=="reading":
+		reader.show_spread()
+		return
+	reader.hide()
 	var r = Text.ROUNDS[page]
 	caption("Reformation",60,14,336,31,CREAM)
 	caption("CHAPTER   I     /     1524 – 1525",378,24,290,16,GOLD,true)
 	caption("MARTIN LUTHER    ·    YOU",255,481,246,15,CREAM,true,true)
 	caption("ERASMUS",940,481,244,15,CREAM,true,true)
 	caption("PROOFS    %d / 3"%printed.size(),803,24,187,16,CREAM,true)
-	if notes:
-		text_panel("Reading room   /   "+ROMAN[page],r.verse,r.source)
-		aside(r.reply_source,"LUTHER’S RESPONSE")
-		proceed("Return to the page",toggle_notes)
-	else:
-		match stage:
-			"intro":
-				text_panel("A controversy in print","Who takes the first step?",Text.INTRO)
-				aside(Text.MISSION,"THE PRINT SHOP")
-				proceed("Begin as Luther   →",go.bind("scene"))
-			"scene":
-				text_panel("Page "+ROMAN[page]+"   /   "+r.topic,r.title,r.scene)
-				aside(r.gloss,"IN THE MARGIN")
-				proceed("Read the passage   →",go.bind("evidence"))
-			"evidence":
-				text_panel("Set the type   /   Paraphrase",r.verse,r.reading+"\n"+r.prompt)
-				options(r.evidence.map(func(x): return x[0]),choose)
-			"reply":
-				text_panel("Erasmus   /   "+r.topic,"Your reply, Martin?",r.question)
-				options(r.replies.map(func(x): return x[0]),choose)
-			"counter":
-				text_panel("Represent your opponent",r.title,r.challenge)
-				options(r.counter.map(func(x): return x[0]),choose)
-			"response":
-				text_panel(status[0],status[1],status[2])
-				aside(proof,"PROOF   "+ROMAN[page]+"    /    FRESH INK")
-				proceed(next_label,go.bind(next_stage))
-			"printed":
-				text_panel("Proof "+ROMAN[page]+"   /   Printed",r.title,r.argument)
-				aside(printed[page],"THE PRINTED LINE")
-				proceed("Meet the reader   →" if page==2 else "Turn the page   →",advance)
-			"finish":
-				text_panel("A copy leaves the press","The reader’s question",Text.FINAL)
-				options(["Choose a reply","Write my own sentence"],func(i): go("select" if i==0 else "write"))
-			"select":
-				text_panel("One last exchange","The reader’s question",Text.FINAL)
-				options(Text.ENDINGS.map(func(x): return x[0]),choose)
-			"write":
-				text_panel("In your own words","The reader’s question",Text.FINAL+"\nCompare your sentence with the model answer. Your text stays here and is never graded.")
-				caption("YOUR SENTENCE",736,577,618,17,RED,true)
-				writing = LineEdit.new()
-				writing.position = Vector2(736,625)
-				writing.size = Vector2(640,68)
-				writing.add_theme_font_size_override("font_size",23)
-				writing.placeholder_text = "Both agree that…"
-				writing.text = draft
-				writing.max_length = 180
-				writing.add_theme_stylebox_override("normal",style(INK,GOLD,2))
-				writing.add_theme_color_override("font_color",CREAM)
-				writing.text_changed.connect(func(value): draft = value)
-				writing.text_submitted.connect(func(_value): compare())
-				paper.add_child(writing)
-				proceed("Compare my sentence   →",compare)
-				actions.append(button("Choose a reply instead",Rect2(736,704,640,58),go.bind("select"),false,true))
-			"revise":
-				text_panel("A reader objects","Check your explanation",Text.ENDINGS[picked][1])
-				aside(Text.ENDINGS[picked][0],"YOUR ANSWER")
-				proceed("Try the question again",go.bind("finish"))
-			"end":
-				text_panel("Chapter I   /   Complete","A reply for the reader",Text.SUMMARY)
-				aside(proof,"YOUR SENTENCE" if not draft.is_empty() else "YOUR ANSWER")
-				proceed("Read the three proofs   →",go.bind("book"))
-			"book":
-				text_panel("The bound copy","Who takes the first step?",printed[0]+"\n\n"+printed[1])
-				aside(printed[2],"III    /    ELECTION")
-				proceed("Replay chapter",replay)
-	if stage not in ["intro","end","book"] and not notes:
-		button("Source notes",Rect2(1040,11,196,46),toggle_notes,true,true)
+	match stage:
+		"intro":
+			text_panel("A controversy in print","Who takes the first step?",Text.INTRO)
+			aside(Text.MISSION,"THE PRINT SHOP")
+			proceed("Begin as Luther   →",go.bind("scene"))
+		"scene":
+			text_panel("Page "+ROMAN[page]+"   /   "+r.topic,r.title,r.scene)
+			aside(r.gloss,"IN THE MARGIN")
+			proceed("Read the passage   →",go.bind("reading"))
+		"evidence":
+			text_panel("Set the type   /   Study question",r.verse,r.reading+"\n"+r.prompt)
+			options(r.evidence.map(func(x): return x[0]),choose)
+		"reply":
+			text_panel("Erasmus   /   "+r.topic,"Your reply, Martin?",r.question)
+			options(r.replies.map(func(x): return x[0]),choose)
+		"counter":
+			text_panel("Compare the readings",r.title,r.challenge)
+			options(r.counter.map(func(x): return x[0]),choose)
+		"response":
+			text_panel(status[0],status[1],status[2])
+			aside(proof,"PROOF   "+ROMAN[page]+"    /    FRESH INK")
+			proceed(next_label,go.bind(next_stage))
+		"printed":
+			text_panel("Proof "+ROMAN[page]+"   /   Printed",r.title,r.argument)
+			aside(printed[page],"THE PRINTED LINE")
+			proceed("Meet the reader   →" if page==2 else "Turn the page   →",advance)
+		"finish":
+			text_panel("A copy leaves the press","The reader’s question",Text.FINAL)
+			options(["Choose a reply","Write my own sentence"],func(i): go("select" if i==0 else "write"))
+		"select":
+			text_panel("One last exchange","The reader’s question",Text.FINAL)
+			options(Text.ENDINGS.map(func(x): return x[0]),choose)
+		"write":
+			text_panel("In your own words","The reader’s question",Text.FINAL+"\nCompare your sentence with the model answer. Your text stays here and is never graded.")
+			caption("YOUR SENTENCE",736,577,618,17,RED,true)
+			writing = LineEdit.new()
+			writing.position = Vector2(736,625)
+			writing.size = Vector2(640,68)
+			writing.add_theme_font_size_override("font_size",23)
+			writing.placeholder_text = "Both agree that…"
+			writing.text = draft
+			writing.max_length = 180
+			writing.add_theme_stylebox_override("normal",style(INK,GOLD,2))
+			writing.add_theme_color_override("font_color",CREAM)
+			writing.text_submitted.connect(func(_value): compare())
+			paper.add_child(writing)
+			proceed("Compare my sentence   →",compare)
+			actions.append(button("Choose a reply instead",Rect2(736,704,640,58),go.bind("select"),false,true))
+		"revise":
+			text_panel("A reader objects","Check your explanation",Text.ENDINGS[picked][1])
+			aside(Text.ENDINGS[picked][0],"YOUR ANSWER")
+			proceed("Try the question again",go.bind("finish"))
+		"end":
+			text_panel("Chapter I   /   Complete","A reply for the reader",Text.SUMMARY)
+			aside(proof,"YOUR SENTENCE" if not draft.is_empty() else "YOUR ANSWER")
+			proceed("Read the three proofs   →",go.bind("book"))
+		"book":
+			text_panel("The bound copy","Who takes the first step?",printed[0]+"\n\n"+printed[1])
+			aside(printed[2],"III    /    ELECTION")
+			proceed("Replay chapter",replay)
+	if stage not in ["intro","end","book"]:
+		button("Reading room",Rect2(1040,11,196,46),toggle_notes,true,true)
 	button("How to play",Rect2(1250,11,164,46),toggle_help,true,true)
 	if writing: writing.grab_focus()
 	else: actions[0].grab_focus()
-	queue_redraw()
 
 func choose(i):
 	var r = Text.ROUNDS[page]
@@ -263,6 +269,7 @@ func replay():
 	go("intro")
 
 func toggle_notes():
+	reader.spread = 0
 	notes = not notes
 	refresh()
 
@@ -271,21 +278,17 @@ func toggle_help():
 	if not help_open:
 		refresh()
 		return
-	for child in paper.get_children():
-		paper.remove_child(child)
-		child.queue_free()
-	actions.clear()
+	clear_paper()
 	caption("Reformation",60,14,336,31,CREAM)
 	text_panel("Playing as Luther","How to play","Read the passage, answer Erasmus, then explain his objection fairly. Revise a line as often as you like. Your own beliefs are never scored.")
-	aside("Click a reply or press 1, 2 or 3. Tab moves between controls. Enter activates a focused button. Press N for source notes where available. Esc closes notes or help.","KEYBOARD AND MOUSE")
+	aside("Click a reply or press 1, 2 or 3. Tab moves between controls. Enter activates a focused button. N opens the readings. Use ← and → to turn pages. Esc returns to your place.","KEYBOARD AND MOUSE")
 	proceed("Return",toggle_help)
 	actions[0].grab_focus()
 
 func _unhandled_key_input(event):
-	if not event.is_pressed() or event.is_echo(): return
+	if reader.visible or not event.is_pressed() or event.is_echo(): return
 	if event.keycode == KEY_ESCAPE:
 		if help_open: toggle_help()
-		elif notes: toggle_notes()
 	elif not help_open and not writing:
 		if event.keycode==KEY_N and stage not in ["intro","end","book"]: toggle_notes()
 		var index = event.keycode-KEY_1
