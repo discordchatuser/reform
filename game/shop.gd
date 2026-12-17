@@ -15,6 +15,7 @@ var press := Node3D.new()
 var active_page := -1
 var ink := []
 var stamp: Tween
+var unfold: Tween
 
 func mesh(parent, shape, p, color, glow = false):
 	var item = MeshInstance3D.new()
@@ -199,6 +200,12 @@ func furnish():
 	tube(quill,Vector3(0,.52,0),.011,1.04,PAGE)
 	orb(quill,Vector3(0,.69,0),.098,PAGE).scale = Vector3(1,3.75,.25)
 
+func finish_motion():
+	if unfold: unfold.kill()
+	if stamp: stamp.kill()
+	illustration.scale.y = 1
+	press.position.y = 0
+
 func print_page(index, marks):
 	if archive and archive.visible:
 		active_page = index
@@ -218,9 +225,12 @@ func print_page(index, marks):
 			0: apple()
 			1: type_blocks()
 			2: twins()
-		illustration.scale.y = .02
-		create_tween().tween_property(illustration,"scale:y",1.0,.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	if marks > 0:
+		finish_motion()
+		if not $Music.reduced:
+			illustration.scale.y = .02
+			unfold = create_tween()
+			unfold.tween_property(illustration,"scale:y",1.0,.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if marks > 0 and not $Music.reduced:
 		if stamp: stamp.kill()
 		stamp = create_tween()
 		stamp.tween_property(press,"position:y",-.43,.2)
@@ -444,3 +454,12 @@ func frame_clue(index):
 		camera.position = Vector3(x,.53,.1)+camera.basis.z*8-camera.basis.y*.53
 	clue_light.light_energy = 1.2 if modern else .45
 	clue_light.position = Vector3(x,1.22,-.85 if modern and index==1 else .86)
+
+func portrait(side,menu=false):
+	camera.rotation_degrees = Vector3(-6,0,0)
+	camera.size = 1.30 if menu else 1.94
+	var eye = Vector3(1.58*side,1.53,-.12)
+	var offset = Vector3(.25,-.075,0) if menu else Vector3(-side*.236,-.145,0)
+	camera.position = eye+camera.basis.z*8+camera.basis*offset*camera.size
+	clue_light.position = eye+Vector3(-side*.43,.26,.54)
+	clue_light.light_energy = .32

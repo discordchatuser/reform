@@ -34,6 +34,40 @@ func run():
 		print(song.text," peak ",peak)
 		passed = passed and peak > .001 and peak < .55 and music.playing and music.get_playback_position()<3
 	var last = music.stream
+	music.panel.hide()
+	for track in [music.INQUIRY,music.DISCOVERY,music.RESOLUTION]:
+		music.cue(track)
+		await create_timer(.34).timeout
+		capture.clear_buffer()
+		await create_timer(.22).timeout
+		var peak = 0.0
+		for frame in capture.get_buffer(capture.get_frames_available()):
+			peak = max(peak,abs(frame.x),abs(frame.y))
+		print(track.resource_path," peak ",peak)
+		passed = passed and music.volume_linear==0 and peak>.001 and peak<.26 and music.playing
+		var before = music.score.volume_linear
+		music.level.value=17
+		passed = passed and is_equal_approx(music.score.volume_linear,before*.25)
+		music.level.value=34
+		music.mute.button_pressed=true
+		await create_timer(.15).timeout
+		capture.clear_buffer()
+		await create_timer(.12).timeout
+		for frame in capture.get_buffer(capture.get_frames_available()):
+			if frame.length()>.0001: passed=false
+		music.mute.button_pressed=false
+		if track==music.INQUIRY:
+			music.score.seek(track.get_length()-.13)
+			await create_timer(.38).timeout
+			passed = passed and music.score.playing and music.score.get_playback_position()<1.0
+			music.restore()
+		else:
+			passed = passed and not track.loop
+			music.score.seek(track.get_length()-.22)
+		await create_timer(.84).timeout
+		passed = passed and not music.score.playing and music.stream==last and is_equal_approx(music.volume_linear,.34**2)
+	print("Dramatic cues and hymn return: ",passed)
+	music.reduced=true
 	music.stop()
 	await create_timer(.15).timeout
 	capture.clear_buffer()
@@ -60,7 +94,7 @@ func run():
 	music = game.get_node("Music")
 	music.settings_path = config
 	root.add_child(game)
-	passed = passed and music.stream==last and music.level.value==34 and music.mute.button_pressed and music.volume_linear==0
+	passed = passed and music.reduced and music.stream==last and music.level.value==34 and music.mute.button_pressed and music.volume_linear==0
 	music.mute.button_pressed = false
 	passed = passed and is_equal_approx(music.volume_linear,.34**2)
 	music.stop()

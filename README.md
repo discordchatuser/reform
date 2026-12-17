@@ -1,5 +1,11 @@
 # Reformation
 
+## Cross-examination
+
+Choose a case with the mouse or keys 1–3. Each chapter’s second exchange opens with two lines of fictional testimony. Use ← and → to switch lines. Press either line for details. Concede the first point or challenge the second to choose your route. You can inspect the room before deciding. Pin all three exhibits and present the one that answers each question. When the decisive evidence appears, resolve the disputed wording to reveal its significance.
+
+Press Space or click the dialogue text to finish an effect immediately. You can select a response at any time. Choose **Motion** to show complete text and static cuts. The game remembers that choice. Scripture and source readings stay untimed and appear in full.
+
 ## Chapter I · Who takes the first step?
 
 Enter a Renaissance print shop as Martin Luther. Interpret a passage, answer Erasmus and explain his objection before sending each page to press. The chapter explores grace, human ability and election. The meeting is fictional. The dialogue paraphrases a controversy conducted in print in 1524–25.
@@ -26,7 +32,7 @@ Present a pin to test it. Reconsider a mismatch as often as you like. Exegesis, 
 
 ## Chapter III · Augustine and the Pelagians
 
-Choose **Augustine and the Pelagians · Grace** or press **3** in the chapter menu. You are a copyist in a fictional archive at Hippo in late AD 418. The figures represent the writers. Augustine [recalls only glimpsing Pelagius](https://www.newadvent.org/fathers/1505.htm) in *On the Proceedings of Pelagius* 46.
+Choose **The Case of the Missing Verb** or press **3** in the chapter menu. You are a copyist in a fictional archive at Hippo in late AD 418. The figures represent the writers. Augustine [recalls only glimpsing Pelagius](https://www.newadvent.org/fathers/1505.htm) in *On the Proceedings of Pelagius* 46.
 
 In **The Case of the Missing Verb**, a copyist has shortened a summary of Paul’s argument. Examine Augustine’s codex, the wax tablet and Pelagius’s scroll. Challenge the omission or concede that people really act. Restore the verb and take your question into the testimony of Caelestius at Carthage.
 
@@ -52,6 +58,8 @@ Open the root project.godot in Godot 4.5.1 and press F5. The character models ar
 ### Music
 
 Choose **Music** or press M to open the hymn list. Set the volume, mute or select a track to loop. The game saves these settings on this device. The short sound when you pin or file evidence follows music volume and mute. Use Tab and Enter for the buttons and the arrow keys for the slider. While writing your answer, use the Music button.
+
+The selected hymn keeps playing underneath the dramatic score. The original pieces [Inquiry](game/inquiry.ogg), [Discovery](game/discovery.ogg) and [Resolution](game/resolution.ogg) take over during questioning, the decisive exhibit and the closing record. They use synthesized strings, plucked arpeggios and low percussion. All follow the music controls. Opening the reading room brings the hymn back.
 
 Each hymn uses a local instrumental arrangement with synthesized flute, organ and plucked strings. The following links credit the source scores.
 

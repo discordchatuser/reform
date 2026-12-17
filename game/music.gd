@@ -9,6 +9,15 @@ const TRACKS = {
 	"Holy, Holy, Holy": preload("holy.ogg")
 }
 
+const INQUIRY = preload("inquiry.ogg")
+const DISCOVERY = preload("discovery.ogg")
+const RESOLUTION = preload("resolution.ogg")
+var score = AudioStreamPlayer.new()
+var fade: Tween
+var gain := 0.0
+var blend := 0.0
+
+var reduced := false
 var settings_path = "user://music.cfg"
 var panel = PopupPanel.new()
 var level = HSlider.new()
@@ -17,8 +26,11 @@ var title = Label.new()
 var songs = ButtonGroup.new()
 
 func _ready():
+	add_child(score)
+	score.finished.connect(restore)
 	var config = ConfigFile.new()
 	config.load(settings_path)
+	reduced = config.get_value("display","reduced",false)==true
 	var selected = config.get_value("music","track",TRACKS.keys()[0])
 	if not TRACKS.has(selected): selected = TRACKS.keys()[0]
 	level.value = clampf(float(str(config.get_value("music","level",56))),0,100)
@@ -64,31 +76,58 @@ func _ready():
 	songs.pressed.connect(func(_song): update_music())
 
 func open():
+	restore()
 	panel.popup_centered()
 	level.grab_focus()
 
 func update_music(save=true):
 	var name = songs.get_pressed_button().text
 	title.text = "Music    ·    %d%%"%level.value
-	volume_linear = 0.0 if mute.button_pressed else (level.value/100.0)**2
+	gain = 0.0 if mute.button_pressed else (level.value/100.0)**2
+	mix_score(blend)
 	for child in get_children():
-		if child is AudioStreamPlayer: child.volume_linear = volume_linear
+		if child is AudioStreamPlayer and child!=score: child.volume_linear = gain
 	if stream!=TRACKS[name]:
 		stream = TRACKS[name]
 		play()
 	if save:
 		var config = ConfigFile.new()
+		config.set_value("display","reduced",reduced)
 		config.set_value("music","track",name)
 		config.set_value("music","level",level.value)
 		config.set_value("music","muted",mute.button_pressed)
 		if config.save(settings_path)!=OK:
 			title.text = "Music settings could not be saved"
 
+func mix_score(amount):
+	blend = amount
+	volume_linear = gain*(1.0-amount)
+	score.volume_linear = gain*amount*(1.0 if score.stream==INQUIRY else .78)
+
+func restore():
+	if not score.stream: return
+	if fade: fade.kill()
+	score.stop()
+	score.stream = null
+	fade = create_tween()
+	fade.tween_method(mix_score,blend,0.0,.28)
+
+func cue(track):
+	if score.stream==track and score.playing: return
+	if fade: fade.kill()
+	score.stream = track
+	# The attack on the discovery chord coincides with the moving exhibit.
+	if track==INQUIRY:
+		fade = create_tween()
+		fade.tween_method(mix_score,blend,1.0,.23)
+	else: mix_score(1.0)
+	score.play()
+
 func accent():
-	if volume_linear<=0: return
+	if gain<=0: return
 	var sound = AudioStreamPlayer.new()
 	sound.stream = preload("folio.wav")
-	sound.volume_linear = volume_linear
+	sound.volume_linear = gain
 	add_child(sound)
 	sound.finished.connect(sound.queue_free)
 	sound.play()
