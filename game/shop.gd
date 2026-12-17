@@ -179,6 +179,10 @@ func furnish():
 	orb(quill,Vector3(0,.69,0),.098,PAGE).scale = Vector3(1,3.75,.25)
 
 func print_page(index, marks):
+	if hall and hall.visible:
+		active_page = index
+		topic.text = ["GIVING","DRAWING","LEARNING"][index]
+		return
 	for i in ink.size():
 		ink[i].visible = i < marks
 	if active_page != index:
@@ -239,3 +243,53 @@ func twins():
 			orb(cradle,Vector3(.26*side,.436,0),.056,GOLD)
 	box(illustration,Vector3(0,.53,-.12),Vector3(.5,.33,.04),PAGE)
 	orb(illustration,Vector3(0,.488,-.07),.074,WINE)
+
+var hall: Node3D
+var topic: Label3D
+
+func select_hall(modern):
+	if modern and not hall: build_hall()
+	for child in get_children():
+		if child is Node3D and not (child is Camera3D or child is DirectionalLight3D):
+			child.visible = modern if child==hall else not modern
+	active_page = -1
+	print_page(0,0)
+
+func build_hall():
+	hall = group(self,Vector3.ZERO)
+	box(hall,Vector3(0,-.08,0),Vector3(8,.16,5),"39303c")
+	box(hall,Vector3(0,1,-2),Vector3(8,5,.12),"12273e")
+	for i in range(-18,19):
+		box(hall,Vector3(i*.195,1,-1.88),Vector3(.113,4,.09),"243e55" if abs(i)<12 else "734338")
+	for s in [-1,1]:
+		for x in [.89,2.35,3.1]:
+			box(hall,Vector3(s*x,1,-1.8),Vector3(.018,4,.05),GOLD,true)
+		var figure = (preload("res://models/james-white.glb") if s<0 else preload("res://models/leighton-flowers.glb")).instantiate()
+		hall.add_child(figure)
+		figure.name = "White" if s<0 else "Flowers"
+		figure.position = Vector3(s*1.58,.08,-.12)
+		figure.rotation.y = -s*.18
+		var stand = group(hall,Vector3(s*1.58,0,.34))
+		stand.rotation.y = -s*.16
+		box(stand,Vector3(0,.46,0),Vector3(.86,.92,.37),"60333a")
+		box(stand,Vector3(0,.54,.2),Vector3(.78,.69,.05),WINE if s<0 else TEAL)
+		for x in [-.37,.37]:
+			box(stand,Vector3(x,.54,.24),Vector3(.012,.65,.01),GOLD,true)
+		box(stand,Vector3(0,.95,0),Vector3(1.02,.08,.52),"8c5744")
+		box(stand,Vector3(0,.9,0),Vector3(.98,.023,.46),GOLD)
+		tube(stand,Vector3(s*.33,1.11,-.01),.012,.29,"151526")
+		orb(stand,Vector3(s*.33,1.27,-.01),.045,"1c1922")
+		book(stand,Vector3(0,1.005,0),.33,.045,.23,DARK)
+	box(hall,Vector3(0,.91,-1.77),Vector3(1.67,1.58,.13),"102438")
+	for y in [.3,1.52]:
+		box(hall,Vector3(0,y,-1.695),Vector3(1.28,.012,.012),GOLD,true)
+	for i in 3:
+		var label = Label3D.new()
+		hall.add_child(label)
+		label.text = ["HOUSTON    /    2024","JOHN  6",""][i]
+		label.position = Vector3(0,1.32-i*.39,-1.66)
+		label.font_size = [38,92,47][i]
+		label.pixel_size = .0033
+		label.outline_size = 0
+		label.modulate = Color(PAGE if i==1 else GOLD)
+		topic = label

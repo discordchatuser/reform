@@ -12,7 +12,11 @@ var serif := SystemFont.new()
 var sans := SystemFont.new()
 var actions := []
 var page := 0
-var stage := "intro"
+const John = preload("john.gd")
+var modern := false
+var chapter = Text
+var stage := "menu"
+@onready var music = get_node("../Music")
 var reader = preload("reader.gd").new()
 var notes := false
 var help_open := false
@@ -121,8 +125,14 @@ func aside(text, heading="PRINTER’S NOTE"):
 	caption(heading,737,575,635,17,RED,true)
 	caption(text,736,608,644,19 if text.length()>215 else 21,INK)
 
+func select_chapter(index):
+	modern = index==1
+	chapter = John if modern else Text
+	get_parent().select_hall(modern)
+	go("intro")
+
 func go(next):
-	reader.spread = 0
+	reader.spread = 1 if modern and page>0 and next=="reading" else 0
 	stage = next
 	notes = false
 	refresh()
@@ -142,46 +152,57 @@ func refresh():
 		reader.show_spread()
 		return
 	reader.hide()
-	var r = Text.ROUNDS[page]
+	var r = chapter.ROUNDS[page]
 	caption("Reformation",60,14,336,31,CREAM)
-	caption("CHAPTER   I     /     1524 – 1525",378,24,290,16,GOLD,true)
-	caption("MARTIN LUTHER    ·    YOU",255,481,246,15,CREAM,true,true)
-	caption("ERASMUS",940,481,244,15,CREAM,true,true)
-	caption("PROOFS    %d / 3"%printed.size(),803,24,187,16,CREAM,true)
+	caption("CHAPTER SELECTION" if stage=="menu" else "CHAPTER   II     /     2024" if modern else "CHAPTER   I     /     1524 – 1525",378,24,290,16,GOLD,true)
+	caption("JAMES WHITE" if modern else ("MARTIN LUTHER" if stage=="menu" else "MARTIN LUTHER    ·    YOU"),255,481,246,15,CREAM,true,true)
+	caption("LEIGHTON FLOWERS" if modern else "ERASMUS",940,481,244,15,CREAM,true,true)
+	if stage!="menu":
+		button("Chapters",Rect2(792,11,114,46),confirm_menu,false,true)
+	button("Music",Rect2(917,11,107,46),music.open,true,true)
 	match stage:
+		"menu":
+			text_panel("Select a chapter","Debates in theology","Read the passage, compare both sides of the argument and test your understanding. Take as much time as you need.")
+			options(["Luther and Erasmus   ·   The will","White and Flowers   ·   John 6"],select_chapter)
+		"intro" when modern:
+			text_panel("Chapter II   /   Houston","Does John 6:44 teach election?",chapter.INTRO)
+			aside(chapter.MISSION,"THE MODERATOR")
+			proceed("Begin as moderator   →",go.bind("scene"))
 		"intro":
-			text_panel("A controversy in print","Who takes the first step?",Text.INTRO)
-			aside(Text.MISSION,"THE PRINT SHOP")
+			text_panel("A controversy in print","Who takes the first step?",chapter.INTRO)
+			aside(chapter.MISSION,"THE PRINT SHOP")
 			proceed("Begin as Luther   →",go.bind("scene"))
 		"scene":
-			text_panel("Page "+ROMAN[page]+"   /   "+r.topic,r.title,r.scene)
+			text_panel(("Exchange " if modern else "Page ")+ROMAN[page]+"   /   "+r.topic,r.title,r.scene)
 			aside(r.gloss,"IN THE MARGIN")
-			proceed("Read the passage   →",go.bind("reading"))
+			proceed("Compare the speakers   →" if modern and page>0 else "Read the passage   →",go.bind("reading"))
 		"evidence":
-			text_panel("Set the type   /   Study question",r.verse,r.reading+"\n"+r.prompt)
+			text_panel("Study question    /    "+r.topic,r.verse,r.reading+"\n"+r.prompt)
 			options(r.evidence.map(func(x): return x[0]),choose)
 		"reply":
-			text_panel("Erasmus   /   "+r.topic,"Your reply, Martin?",r.question)
+			text_panel(("Moderator   /   " if modern else "Erasmus   /   ")+r.topic,"Your follow-up?" if modern else "Your reply, Martin?",r.question)
 			options(r.replies.map(func(x): return x[0]),choose)
 		"counter":
 			text_panel("Compare the readings",r.title,r.challenge)
 			options(r.counter.map(func(x): return x[0]),choose)
 		"response":
 			text_panel(status[0],status[1],status[2])
-			aside(proof,"PROOF   "+ROMAN[page]+"    /    FRESH INK")
+			aside(proof,"YOUR NOTES" if modern else "PROOF   "+ROMAN[page]+"    /    FRESH INK")
 			proceed(next_label,go.bind(next_stage))
 		"printed":
-			text_panel("Proof "+ROMAN[page]+"   /   Printed",r.title,r.argument)
-			aside(printed[page],"THE PRINTED LINE")
-			proceed("Meet the reader   →" if page==2 else "Turn the page   →",advance)
+			text_panel("Exchange "+ROMAN[page]+"   /   Recap" if modern else "Proof "+ROMAN[page]+"   /   Printed",r.title,r.argument)
+			aside(printed[page],"MODERATOR’S NOTES" if modern else "THE PRINTED LINE")
+			var label = "Meet the reader" if page==2 else "Turn the page"
+			if modern: label = "Audience question" if page==2 else "Next exchange"
+			proceed(label+"   →",advance)
 		"finish":
-			text_panel("A copy leaves the press","The reader’s question",Text.FINAL)
+			text_panel("Closing discussion" if modern else "A copy leaves the press","An audience question" if modern else "The reader’s question",chapter.FINAL)
 			options(["Choose a reply","Write my own sentence"],func(i): go("select" if i==0 else "write"))
 		"select":
-			text_panel("One last exchange","The reader’s question",Text.FINAL)
-			options(Text.ENDINGS.map(func(x): return x[0]),choose)
+			text_panel("One last exchange","An audience question" if modern else "The reader’s question",chapter.FINAL)
+			options(chapter.ENDINGS.map(func(x): return x[0]),choose)
 		"write":
-			text_panel("In your own words","The reader’s question",Text.FINAL+"\nCompare your sentence with the model answer. Your text stays here and is never graded.")
+			text_panel("In your own words","An audience question" if modern else "The reader’s question",chapter.FINAL+"\nCompare your sentence with the model answer. Your text stays here and is never graded.")
 			caption("YOUR SENTENCE",736,577,618,17,RED,true)
 			writing = LineEdit.new()
 			writing.position = Vector2(736,625)
@@ -197,47 +218,48 @@ func refresh():
 			proceed("Compare my sentence   →",compare)
 			actions.append(button("Choose a reply instead",Rect2(736,704,640,58),go.bind("select"),false,true))
 		"revise":
-			text_panel("A reader objects","Check your explanation",Text.ENDINGS[picked][1])
-			aside(Text.ENDINGS[picked][0],"YOUR ANSWER")
+			text_panel("Check your summary" if modern else "A reader objects","Check your explanation",chapter.ENDINGS[picked][1])
+			aside(chapter.ENDINGS[picked][0],"YOUR ANSWER")
 			proceed("Try the question again",go.bind("finish"))
 		"end":
-			text_panel("Chapter I   /   Complete","A reply for the reader",Text.SUMMARY)
+			text_panel("Chapter II   /   Complete" if modern else "Chapter I   /   Complete","Your closing remarks" if modern else "A reply for the reader",chapter.SUMMARY)
 			aside(proof,"YOUR SENTENCE" if not draft.is_empty() else "YOUR ANSWER")
-			proceed("Read the three proofs   →",go.bind("book"))
+			proceed("Review your notes   →" if modern else "Read the three proofs   →",go.bind("book"))
 		"book":
-			text_panel("The bound copy","Who takes the first step?",printed[0]+"\n\n"+printed[1])
-			aside(printed[2],"III    /    ELECTION")
+			text_panel("Moderator’s notes" if modern else "The bound copy","Does John 6:44 settle it?" if modern else "Who takes the first step?",printed[0]+"\n\n"+printed[1])
+			aside(printed[2],"III    /    LEARNING" if modern else "III    /    ELECTION")
 			proceed("Replay chapter",replay)
-	if stage not in ["intro","end","book"]:
+	if stage not in ["menu","intro","end","book"]:
 		button("Reading room",Rect2(1040,11,196,46),toggle_notes,true,true)
 	button("How to play",Rect2(1250,11,164,46),toggle_help,true,true)
 	if writing: writing.grab_focus()
 	else: actions[0].grab_focus()
 
 func choose(i):
-	var r = Text.ROUNDS[page]
+	var r = chapter.ROUNDS[page]
 	picked = i
 	if stage=="select":
 		draft = ""
-		proof = Text.ENDINGS[i][0]
+		proof = chapter.ENDINGS[i][0]
 		go("end" if i==1 else "revise")
 		return
 	var correct = i == {"evidence": r.premise, "reply": r.answer, "counter": r.fair}[stage]
 	var line = r.replies[i] if stage=="reply" else r[stage][i]
 	proof = line[2] if stage=="reply" else line[0]
-	status = ["Erasmus" if stage=="reply" else "The apprentice", "A line worth keeping" if correct else "Revise this line",line[1]]
+	var speaker = "Erasmus" if stage=="reply" else "The apprentice"
+	status = ["Moderator’s notes" if modern else speaker, "A line worth keeping" if correct else "Revise this line",line[1]]
 	next_label = "Try another line"
 	next_stage = stage
 	if correct:
 		match stage:
 			"evidence":
-				next_label = "Hear Erasmus   →"
+				next_label = "Ask a follow-up   →" if modern else "Hear Erasmus   →"
 				next_stage = "reply"
 			"reply":
-				next_label = "Consider his objection   →"
+				next_label = "Test the argument   →" if modern else "Consider his objection   →"
 				next_stage = "counter"
 			"counter":
-				next_label = "Read the printed page   →"
+				next_label = "Review the exchange   →" if modern else "Read the printed page   →"
 				next_stage = "printed"
 				printed.append(r.replies[r.answer][2])
 	get_parent().print_page(page,{"evidence":2,"reply":6,"counter":10}[stage] if correct else 1)
@@ -260,13 +282,30 @@ func compare():
 	proof = draft.strip_edges()
 	go("end")
 
-func replay():
+func confirm_menu():
+	if stage in ["intro","book","end"]:
+		replay(true)
+		return
+	var prompt = ConfirmationDialog.new()
+	prompt.dialog_text = "Return to chapters? This will clear your current answers."
+	prompt.confirmed.connect(replay.bind(true))
+	prompt.close_requested.connect(prompt.queue_free)
+	prompt.visibility_changed.connect(func():
+		if not prompt.visible: prompt.queue_free())
+	add_child(prompt)
+	prompt.popup_centered()
+
+func replay(menu=false):
 	printed.clear()
-	draft = ""
 	proof = ""
 	page = 0
-	get_parent().print_page(0,0)
-	go("intro")
+	if menu:
+		modern = false
+		chapter = Text
+		get_parent().select_hall(false)
+	else: get_parent().print_page(0,0)
+	go("menu" if menu else "intro")
+	draft = ""
 
 func toggle_notes():
 	reader.spread = 0
@@ -280,8 +319,8 @@ func toggle_help():
 		return
 	clear_paper()
 	caption("Reformation",60,14,336,31,CREAM)
-	text_panel("Playing as Luther","How to play","Read the passage, answer Erasmus, then explain his objection fairly. Revise a line as often as you like. Your own beliefs are never scored.")
-	aside("Click a reply or press 1, 2 or 3. Tab moves between controls. Enter activates a focused button. N opens the readings. Use ← and → to turn pages. Esc returns to your place.","KEYBOARD AND MOUSE")
+	text_panel("Debates in theology","How to play","Play Luther in the print shop or moderate the John 6 debate. Compare the arguments, then choose a fair reply or follow-up. Revise as often as you like.")
+	aside("Click a reply or press 1, 2 or 3. M opens music. Tab moves between controls. Enter activates a focused button. N opens the readings. Scroll with ↑ and ↓. Use ← and → to switch readings. Esc returns to your place.","KEYBOARD AND MOUSE")
 	proceed("Return",toggle_help)
 	actions[0].grab_focus()
 
@@ -290,6 +329,7 @@ func _unhandled_key_input(event):
 	if event.keycode == KEY_ESCAPE:
 		if help_open: toggle_help()
 	elif not help_open and not writing:
-		if event.keycode==KEY_N and stage not in ["intro","end","book"]: toggle_notes()
+		if event.keycode==KEY_M: music.open()
+		if event.keycode==KEY_N and stage not in ["menu","intro","end","book"]: toggle_notes()
 		var index = event.keycode-KEY_1
 		if index>=0 and index<actions.size(): actions[index].pressed.emit()

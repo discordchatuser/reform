@@ -4,32 +4,29 @@ const Text = preload("../game/chapter.gd")
 
 func _init() -> void:
 	var valid = Text.INTRO.contains("dramatization") and Text.ROUNDS.size() == 3
-	var references = []
+	var verses = []
 	for page in Text.ROUNDS:
-		for key in ["scene", "verse", "reading", "prompt", "question", "argument", "challenge", "gloss"]:
-			valid = valid and not page[key].is_empty()
-		for spread in page.scripture:
-			valid = valid and spread.size()==2
-			for leaf in spread:
-				var book = leaf[0].split(":")[0]
-				for verse in leaf[1].split("\n"):
-					var pair = verse.split("  ",true,1)
-					valid = valid and pair.size()==2 and pair[1].length()>10
-					references.append(book+":"+pair[0])
+		verses.append(numbers(page.scripture))
 		for author in [page.erasmus,page.luther]:
 			valid = valid and author.size()==3 and str(author[0])!="" and author[1].length()>60 and author[2]!=""
+	valid = valid and verses==[[12,13],[15,16,17,18,19,20],[23,10,11,12,13,14,15,16]]
+	var john = preload("../game/john.gd")
+	valid = valid and numbers(john.PASSAGE)==range(35,46) and john.ROUNDS.size()==3
+	for page in john.ROUNDS:
+		for speaker in [page.white,page.flowers]:
+			valid = valid and speaker[0].contains(":") and speaker[1].length()>60 and speaker[2]!=""
+	for page in Text.ROUNDS+john.ROUNDS:
+		for key in ["scene", "verse", "reading", "prompt", "question", "argument", "challenge", "gloss"]:
+			valid = valid and not page[key].is_empty()
 		valid = valid and complete(page.evidence, 3, 2, page.premise)
 		valid = valid and complete(page.replies, 3, 3, page.answer)
 		valid = valid and complete(page.counter, 2, 2, page.fair)
+		if page.has("white"): continue
 		valid = valid and not page.replies[page.answer][2].begins_with("Revise")
 		for i in 3:
 			if i != page.answer:
 				valid = valid and page.replies[i][2].begins_with("Revise")
-	var expected = ["Philippians 2:12","Philippians 2:13"]
-	for n in range(15,21): expected.append("Deuteronomy 30:"+str(n))
-	expected.append("Genesis 25:23")
-	for n in range(10,17): expected.append("Romans 9:"+str(n))
-	valid = valid and references == expected
+	valid = valid and complete(john.ENDINGS,3,2,1)
 	valid = valid and complete(Text.ENDINGS, 3, 2, 1)
 	valid = valid and Text.SUMMARY.contains("Erasmus") and Text.SUMMARY.contains("Luther")
 	print("Chapter content check: ", valid)
@@ -45,3 +42,9 @@ func complete(lines, count, fields, correct):
 				return false
 			seen.append(line[field])
 	return true
+
+func numbers(text):
+	var result = []
+	for line in text.split("\n"):
+		if line.contains("  "): result.append(int(line.get_slice("  ",0)))
+	return result

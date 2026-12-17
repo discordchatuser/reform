@@ -8,7 +8,9 @@ const cast = [
   ["John Calvin","202942","335477","414660","5c3225","9f5531","579792", [-2,3,154],[8,5,-15]],
   ["John Knox","253537","22635c","475652","ada298","e0d3bd","53768a", [1,1,155],[-7,-5,16]],
   ["Michael Servetus","782737","de884e","ad4340","562125","a83e29","c78b30", [4,2,150],[5,-10,21]],
-  ["Erasmus of Rotterdam","392738","784352","644052","b4a18b","e8ceb0","86704c", [-4,4,151],[7,8,-22]]
+  ["Erasmus of Rotterdam","392738","784352","644052","b4a18b","e8ceb0","86704c", [-4,4,151],[7,8,-22]],
+  ["James White","272c43","922744","424963","bfb5ae","f8f0e3","527589",[0,1,151],[-3,-3,11]],
+  ["Leighton Flowers","294768","24605d","416388","523631","996448","537979",[0,2,150],[4,5,-12]]
 ]
 const ink="201928", boot="352534", leather="633732", gold="dca35c", light="ffe49e",
   skin="ffd4b3", blush="ed997e", ivory="fff0cf", paper="eed3a3", white="fffaf0"
@@ -72,11 +74,11 @@ function face(id,hair,shine,iris) {
     oval('flush',blush,[s*width,1.48,-4.8],[1.28,.45,2.3],[0,12*s,0])
     group([s*7.55,round?14.45:14.2,-3.5],[0,0,s*(round?21:24)],()=>{
       const flip=arr=>arr.map(([x,z])=>[s*x,z])
-      const slope=[.1,1.1,1.55,.65,-.55][id]
+      const slope=[.1,1.1,1.55,.65,-.55,.75,-.18][id]
       const top=3+slope
       cutout('lash',ink,flip([[-5.35,2.8],[3.5,top+.7],[6.6,top+1],[5.15,top-.65],[4.5,-1.8],[2.4,-3.65],[-1.8,-3.86],[-4.6,-2.1]]),-.31,1.05)
       cutout('eye',white,flip([[-4.65,1.85],[4.28,top-.45],[3.8,-1.55],[2,-3.12],[-1.8,-3.26],[-4,-1.72]]),.25,.25)
-      const gx=-.38*s+[-.4,.45,-.35,-.65,.6][id]
+      const gx=-.38*s+[-.4,.45,-.35,-.65,.6,.45,-.5][id]
       oval('limbal',ink,[gx,.43,-.36],[3.05,.22,3.43])
       oval('iris',iris,[gx,.62,-.47],[2.52,.21,2.91])
       oval('pupil',ink,[gx,.79,.18],[1.58,.16,2.33])
@@ -88,6 +90,7 @@ function face(id,hair,shine,iris) {
     })
   }
   loft('nose',skin,[[-8,0,15,1,.85],[-7.4,0,15.5,1.08,1.48],[-5,0,15.25,.32,.52]],6,0)
+  if(id>=5) return modernPortrait(id===5,hair,shine)
   if(!beard){
     const curve=fire||round?.6:er?.23:-.25
     rod('mouth','863f3d',[-1.86,14.52,-10.1+curve],[.3,14.66,-10.15],.105,.19)
@@ -159,7 +162,83 @@ function book(c,h=22,w=16) {
   block('crossbar',gold,[0,2.85,1.83],[w*.42,.24,.96])
   block('silk','ac3340',[w*.26,0,-h*.55],[1.4,.5,5])
 }
+function modernPortrait(james,hair,shine){
+  if(james){
+    rod('bridge',ink,[-2,17,-2],[2,17,-2],.47)
+    for(const s of both){
+      const rim=[[1.7,17,-.7],[8,17,.1],[15.4,15,-.3],[14,15,-6.8],[11,16,-8.1],[5,17,-8.1],[2.6,17,-6.9]]
+      const pts=rim.map(([x,d,z])=>[s*x,d,z])
+      pts.forEach((p,i)=>rod('rim',ink,p,pts[(i+1)%pts.length],i<2?.54:.32))
+      rod('temple',ink,pts[2],[17.4*s,0,-2.3],.48)
+      rod('hinge',gold,[15.5*s,14,-.55],[15.9*s,12,-.8],.51)
+    }
+  }else{
+    oval('hair',hair,[0,-3,5],[18.4,16.4,15],[0,0,0],28)
+    for(const s of both){
+      loft('temple',hair,[[-5,s*16.5,4,.6],[4,s*15.4,5,2.6,4],[12,s*12,3,4.1,7],[16,s*9,0,3,6]])
+      for(let j=0;j<3;j++)rod('silver','af9887',[s*16.9,5-j*1.6,j-1],[s*17.5,4-j*2,6+j],.1,.49)
+    }
+    for(let i=-3;i<=3;i++){
+      const x=i*4,d=14-i*i*.65,z=18-i*i*.48-i*.8
+      loft('wave',hair,[[7+i%2,x-2,d,.35],[11,x,d-1,4.1,3],[z,x+2,d-4,4.7,5],[z+4,x-3,d-6,.18]],10)
+      rod('strand',shine,[x-1,d+1.9,11],[x+2,d+.8,z],.13,.64)
+    }
+  }
+  const w=james?8:10
+  loft('beard',hair,[[-(james?22:17),0,11,3,3],[-15,0,9,w,7],[-12,0,7,w+2,8.6],[-10,0,7,w,8]],18)
+  for(const s of both){
+    if(!james)loft('sideburn',hair,[[-15,7*s,9,2,4],[-11,11*s,8,3,4],[-7,14*s,6,2.3,3],[-3,16*s,5,.65]])
+    loft('moustache',shine,[[-12,8*s,14,.47],[-10,5*s,15,4.5,1.6],[-8.5,2.8*s,15.5,3,1.5],[-8,1.7*s,15.6,.5]],12)
+    if(james)for(let i=0;i<3;i++) rod('whisker',shine,[s*(1+i*2),15.2,-13],[s*i*2,13.3,-21+i],.83,.15)
+    rod('smile',ink,[0,16,-11.3],[s*3.9,15.8,james?-11:-10.45],.35,.12)
+  }
+}
+function speaker(id){
+  const [,coat,lining,silk,hair,shine,iris,head,angles]=cast[id], james=id===5
+  const shirt=james?white:'c3e1ee', trouser=james?coat:'484353'
+  group(head,angles,()=>face(id,hair,shine,iris))
+  rod('neck',skin,[0,0,121],head,5.5,4)
+  loft('jacket',coat,[[76,0,0,15,10],[94,0,0,14,10],[114,0,0,17,11],[123,0,0,18,8],[128,0,0,7,6]],20)
+  panel('shirt',shirt,[[[-8,8,127],[8,8,127]],[[-7,12,116],[7,12,116]],[[-.2,11,96],[.2,11,96]]],.7)
+  for(let i=0;i<3;i++) oval('button',i===0?ink:'9cabbc',[0,i===0?10:12.1,96+i*7],[.8,.62,.8])
+  if(!james)cutout('neckline',skin,[[-4,128],[0,119],[4,128]],10)
+  for(const s of both){
+    const x=s*(james?13:16),d=s*(james?-4:5)
+    loft('slacks',trouser,[[5,x,d,4.7,5.3],[9,x,d,5.34,6.25],[38,x*.8,d,5.1,6],[43,x*.77,d+2,5.55,6],[72,s*7,0,6.85,8],[85,s*6,0,7,8]],12,30)
+    group([x,d,0],[0,0,s*15],()=>{
+      loft('shoe',james?boot:leather,[[1,0,5,4.7,10.7],[4,0,5,4.55,10.18],[8,0,1,4,6]],16)
+      loft('sole',ink,[[0,0,5,4.8,11],[1.6,0,5,4.8,11]],16)
+    })
+    panel('collar',shirt,[[[0,10,124],[s*5,4,131]],[[s*5,13,116],[s*9,9,123]]],1)
+    panel('lapel',silk,[[[s*6,6,129],[s*13,6,125]],[[s*7,12,120],[s*11,11,119]],[[s*6,12.5,118],[s*14,10,119]],[[0,11.5,96],[s*4,11,100]]],.9)
+    block('pocket',silk,[s*10,8,88],[8,.9,2.5],[0,-s*4,0])
+    if(james){
+      cutout('bow',lining,[[0,120],[s*7,124],[s*7,116],[0,118]],14,2.6)
+      for(let i=0;i<3;i++)oval('dot',ivory,[s*(3+i*1.5),15.4,119+i%2*2],[.37,.2,.37])
+    }
+    const holdsBook=s===(james?-1:1)
+    const sh=[17*s,0,121],el=[22*s,1,101],hand=holdsBook?[13*s,17,98]:[32*s,16,james?117:111]
+    rod('sleeve',coat,sh,el,6,4.65)
+    oval('shoulder',coat,sh,[6,6,5.4])
+    oval('elbow',coat,el,[4.8,4.8,4.8])
+    rod('sleeve',coat,el,lerp(el,hand,.8),4.75,4.2)
+    rod('cuff',shirt,lerp(el,hand,.8),lerp(el,hand,.93),3.86)
+    oval('palm',skin,hand,[3.7,3.3,4])
+    const [a,b,c]=hand
+    for(let f=0;f<4;f++){
+      const p=[a,b+2,c+2-f*1.41],q=holdsBook?[a-s*4,b+1,c+2-f*1.41]:james&&f===0?[a-s*4.4,b+2,c+10]:[a+s*(james?-3:6-f*.7),b+2,c+(james?2:4)-f*1.6]
+      rod('finger',skin,p,q,1.04,.84)
+      oval('tip',skin,q,[.85,.85,.85])
+    }
+    oval('thumb',skin,[a-2.8*s,b+1,c+2],[1.51,1.9,3],[0,-s*18,0])
+    if(holdsBook)group([s*8,15,102],[-6,s*14,0],()=>book(james?'69293c':'205451',22,16))
+  }
+  if(james)oval('knot','711b35',[0,15,119.8],[2.35,1.62,2.8])
+  cutout('silk',james?lining:ivory,[[8,112],[10,115],[12,113],[14,114],[15,111]],10.6)
+  block('welt',silk,[11.5,10.7,111],[8,.8,1.4])
+}
 function figure(id) {
+  if(id>=5)return speaker(id)
   const [,coat,lining,silk,hair,shine,iris,head,angles]=cast[id]
   const l=id===0, cal=id===1, k=id===2, sv=id===3, er=id===4
   const trim=cal?'968081':k?'a69472':gold

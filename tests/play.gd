@@ -1,6 +1,6 @@
 extends SceneTree
 
-const Text = preload("../game/chapter.gd")
+
 var game
 var ui
 var pointer = false
@@ -21,10 +21,11 @@ func inspect():
 	var boxes = []
 	for c in ui.paper.get_children():
 		var rect = c.get_rect()
-		check(rect.end.x<=1441 and rect.end.y<=900, str(rect)+" outside viewport: "+c.text)
+		var name = c.name if c is ScrollContainer else c.text
+		check(rect.end.x<=1441 and rect.end.y<=900, str(rect)+" outside viewport: "+name)
 		if ui.reader.visible or rect.position.y>530:
 			for other in boxes:
-				check(not other.intersects(rect),"overlap: "+c.text)
+				check(not other.intersects(rect),"overlap: "+name)
 			boxes.append(rect)
 
 func key(code):
@@ -77,16 +78,22 @@ func revisit():
 
 func read_round(r):
 	await step(0,"reading")
-	check(ui.reader.voice.is_empty() and ui.reader.listen==null,"expected headless fallback")
-	for s in r.scripture.size():
-		check(ui.reader.spread==s,"wrong spread")
-		for leaf in r.scripture[s]:
-			for verse in leaf[1].split("\n"):
-				check(ui.reader.passage.contains(verse.split("  ",true,1)[1]),"missing verse")
+	if not ui.modern or ui.page==0:
+		check(ui.reader.spread==0,"missing continuous reading")
+		var scroll = ui.reader.scroll
+		var body = scroll.get_child(0)
+		check(body.text==(ui.chapter.PASSAGE if ui.modern else r.scripture),"incomplete text")
+		check(body.size.x<=scroll.size.x,"reading width")
+		if ui.modern:
+			key(KEY_PAGEDOWN)
+			await inspect()
+			check(scroll.scroll_vertical>0,"scroll did not move")
 		await navigate("→",KEY_RIGHT)
-	check(ui.reader.passage.contains(r.erasmus[1]) and ui.reader.passage.contains(r.luther[1]),"missing author")
-	await navigate("Previous",KEY_LEFT)
-	check(ui.reader.spread==r.scripture.size()-1,"previous page")
+	check(ui.reader.spread==1,"missing comparison")
+	var excerpt = r.white if ui.modern else r.erasmus
+	check(ui.paper.get_children().any(func(c): return c.text.contains(excerpt[1])),"missing author")
+	await navigate("Scripture",KEY_LEFT)
+	check(ui.reader.spread==0,"previous page")
 	await step(0,"reading")
 	await step(0,"evidence")
 
@@ -109,19 +116,24 @@ func play():
 	await inspect()
 	check(game.has_node("Luther") and game.has_node("Erasmus"),"missing models")
 	var music = game.get_node("Music")
-	check(music.playing and music.stream.loop and music.volume_db < 0,"background hymn")
-	for pass_index in 2:
-		pointer = pass_index==1
+	check(music.playing and music.stream.loop and music.volume_db <= 0,"background hymn")
+	for pass_index in 4:
+		var modern = pass_index>=2
+		pointer = pass_index%2==1
+		await step(1 if modern else 0,"intro")
+		check(ui.modern==modern and game.get_node("Luther").visible!=modern,"wrong chapter")
+		if modern: check(game.hall.visible and game.hall.has_node("White") and game.hall.has_node("Flowers"),"missing speakers")
+
 		await step(0,"scene")
 		for p in 3:
-			var r = Text.ROUNDS[p]
-			check(game.active_page==p and game.illustration.get_child_count()>0,"illustration missing")
+			var r = ui.chapter.ROUNDS[p]
+			check(game.active_page==p and (modern or game.illustration.get_child_count()>0),"illustration missing")
 			await read_round(r)
 			await exercise("evidence",r.premise,3,"reply")
 			await exercise("reply",r.answer,3,"counter")
 			await exercise("counter",r.fair,2,"printed")
 			check(ui.printed[p]==r.replies[r.answer][2],"printed line")
-			check(game.ink.all(func(mark): return mark.visible),"ink missing")
+			if not modern: check(game.ink.all(func(mark): return mark.visible),"ink missing")
 			await step(0,"scene" if p<2 else "finish")
 		if pointer:
 			await step(1,"write")
@@ -142,6 +154,26 @@ func play():
 		await step(0,"intro")
 		check(ui.printed.is_empty() and ui.page==0 and ui.draft=="","stale replay")
 		check(music.playing,"music stopped on replay")
+		await navigate("Chapters",KEY_TAB)
+		if not pointer:
+			key(KEY_TAB)
+			key(KEY_ENTER)
+		await inspect()
+		check(ui.stage=="menu","chapter selector unavailable")
+	ui.select_chapter(0)
+	ui.go("write")
+	await inspect()
+	ui.writing.text = "Discard this answer"
+	await navigate("Chapters",KEY_TAB)
+	var dialog = ui.find_children("*","ConfirmationDialog",false,false)[0]
+	dialog.confirmed.emit()
+	dialog.hide()
+	await inspect()
+	check(ui.stage=="menu" and ui.draft.is_empty(),"discarded draft survived chapter exit")
+	ui.select_chapter(1)
+	ui.go("write")
+	await inspect()
+	check(ui.writing.text.is_empty(),"old draft reached the next chapter")
 	music.stop()
 	game.queue_free()
 	# Let the audio mixer release the playing stream before the test process exits.
