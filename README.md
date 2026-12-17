@@ -24,9 +24,25 @@ The second exchange opens with a fictional audience card. Inspect both lecterns 
 
 Present a pin to test it. Reconsider a mismatch as often as you like. Exegesis, Logic and Charity unlock reflections as you establish a condition, follow an inference and fairly reconstruct both views. The case resets on replay or chapter exit.
 
+## Chapter III · Augustine and the Pelagians
+
+Choose **Augustine and the Pelagians · Grace** or press **3** in the chapter menu. You are a copyist in a fictional archive at Hippo in late AD 418. The figures represent the writers. Augustine [recalls only glimpsing Pelagius](https://www.newadvent.org/fathers/1505.htm) in *On the Proceedings of Pelagius* 46.
+
+In **The Case of the Missing Verb**, a copyist has shortened a summary of Paul’s argument. Examine Augustine’s codex, the wax tablet and Pelagius’s scroll. Challenge the omission or concede that people really act. Restore the verb and take your question into the testimony of Caelestius at Carthage.
+
+### The archive’s sources
+
+The [King James Version](https://ebible.org/Scriptures/eng-kjv_vpl.zip) is the player’s English reading. Verse numbers are retained and words marked as supplied by the translators are shown in plain type. The historical excerpts use *Nicene and Post-Nicene Fathers*, first series, volume 5. Pelagius’s fragments and the record of Caelestius come through Augustine, their opponent. Commentary, questions and the damaged tablet are original to the game.
+
+| Reading | Augustine | Other witness |
+| --- | --- | --- |
+| [John 15:4–5](https://ebible.org/eng-kjv/JHN15.htm) | [Sermon 156, quoted in the introduction](https://www.ccel.org/ccel/schaff/npnf105.v.ii.iii.html) | [Pelagius on divine help, quoted in *On the Grace of Christ* I.8](https://www.newadvent.org/fathers/15061.htm) |
+| [Philippians 2:12–13](https://ebible.org/eng-kjv/PHP02.htm) | [*On the Grace of Christ* I.6](https://www.ccel.org/ccel/schaff/npnf105.xv.iii.vi.html) | [Pelagius, *In Defence of Free Will* III, quoted in I.5](https://www.ccel.org/ccel/schaff/npnf105.xv.iii.v.html) and [his account of persuasion in I.11](https://www.newadvent.org/fathers/15061.htm) |
+| [Romans 5:12–19](https://ebible.org/eng-kjv/ROM05.htm) | [*On Merit and the Forgiveness of Sins* I.18](https://www.newadvent.org/fathers/15011.htm) | [Caelestius at Carthage, quoted in *On Original Sin* II.3–4](https://www.newadvent.org/fathers/15062.htm) |
+
 ## Play offline
 
-Open the root project.godot in Godot 4.5.1 and press F5. The seven character models are already included. Node is only needed to regenerate the gallery.
+Open the root project.godot in Godot 4.5.1 and press F5. The character models are already included. Node is only needed to regenerate the gallery.
 
 - Click a response, object marker or evidence card, or use its number key. Use Tab and Enter to move and select.
 - Read at your own pace. Scroll with the mouse wheel or ↑ and ↓. Use ← and → to switch between the whole passage and the side-by-side comparison.
@@ -84,7 +100,7 @@ The [Stanford Encyclopedia of Philosophy](https://plato.stanford.edu/entries/lut
 
 Open **Preview.html** in a WebGL 2 browser. It works offline. Select a character or name to isolate it, drag to rotate, scroll to zoom, and choose Portrait for a close-up. Escape restores the lineup.
 
-The seven GLBs in `models/` are standalone, Y-up, in meters, with the soles at ground level. These are stylized interpretations in fixed poses. The figures have separate mesh parts and solid-color materials. They have no rigs or animation. The plinths, outlines, and studio lighting belong to the preview.
+The GLBs in `models/` are standalone, Y-up, in meters, with the soles at ground level. These are stylized interpretations in fixed poses. The figures have separate mesh parts and solid-color materials. They have no rigs or animation. The plinths, outlines, and studio lighting belong to the preview.
 
 ### Regenerate the character studies
 

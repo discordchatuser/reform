@@ -124,7 +124,7 @@ func reset():
 
 func begin():
 	reset()
-	data = HALL if ui.modern else SHOP
+	data = ui.chapter.CASE if ui.ancient else HALL if ui.modern else SHOP
 	ui.go("case")
 
 func change(next, note=""):
@@ -182,7 +182,7 @@ func attribute(i):
 	ui.printed.append(summary)
 	ui.get_parent().print_page(1,10)
 	if ui.modern: ui.get_parent().topic.text = data.board
-	else: ui.get_parent().proof_type.text = "CAN?"
+	elif not ui.ancient: ui.get_parent().proof_type.text = "CAN?"
 	change("closed")
 
 func draw():

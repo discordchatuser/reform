@@ -84,14 +84,19 @@ func read_round(r):
 		var body = scroll.get_child(0)
 		check(body.text==(ui.chapter.PASSAGE if ui.modern else r.scripture),"incomplete text")
 		check(body.size.x<=scroll.size.x,"reading width")
-		if ui.modern:
+		if ui.ancient:
+			check(ui.paper.get_children().any(func(c):return c is Label and c.text.contains("KING JAMES")),"wrong edition")
+		if ui.modern or (ui.ancient and ui.page==2):
 			key(KEY_PAGEDOWN)
 			await inspect()
 			check(scroll.scroll_vertical>0,"scroll did not move")
 		await navigate("→",KEY_RIGHT)
 	check(ui.reader.spread==1,"missing comparison")
-	var excerpt = r.white if ui.modern else r.erasmus
+	var excerpt = r.other if ui.ancient else r.white if ui.modern else r.erasmus
 	check(ui.paper.get_children().any(func(c): return c.text.contains(excerpt[1])),"missing author")
+	if ui.ancient:
+		for expected in [r.augustine[1],"Caelestius" if ui.page==2 else "Pelagius"]:
+			check(ui.paper.get_children().any(func(c):return c is Label and c.text.contains(expected)),"missing witness or quotation")
 	await navigate("Scripture",KEY_LEFT)
 	check(ui.reader.spread==0,"previous page")
 	await step(0,"reading")
@@ -120,6 +125,7 @@ func investigate():
 	var c = ui.investigation
 	var route = 1 if pointer else 0
 	check(c.pinned.is_empty() and c.earned.is_empty(),"case not fresh")
+	if ui.ancient: check(game.tablet.text.contains("…"),"missing damaged tablet")
 	await act(4,"press")
 	await act(0,"explore")
 	await act(3,"notes")
@@ -164,7 +170,8 @@ func investigate():
 	check(c.earned.size()==3 and c.earned.has(2) and ui.printed.size()==2,"missing closing record")
 	await step(0,"printed")
 	check(is_equal_approx(game.camera.size,6.65),"case framing leaked")
-	if ui.modern: check(game.topic.text==c.data.board,"hall board unchanged")
+	if ui.ancient: check(game.tablet.text=="TO WILL\nAND TO DO" and "to will and to do" in ui.printed[1],"missing restored verb")
+	elif ui.modern: check(game.topic.text==c.data.board,"hall board unchanged")
 	else: check(game.proof_type.text=="CAN?" and "duty" in ui.printed[1],"unchanged printer’s proof")
 
 func play():
@@ -175,17 +182,20 @@ func play():
 	check(game.has_node("Luther") and game.has_node("Erasmus"),"missing models")
 	var music = game.get_node("Music")
 	check(music.playing and music.stream.loop and music.volume_db <= 0,"background hymn")
-	for pass_index in 4:
-		var modern = pass_index>=2
+	for pass_index in 6:
+		var index = floori(pass_index/2.0)
+		var modern = index==1
 		pointer = pass_index%2==1
-		await step(1 if modern else 0,"intro")
-		check(ui.modern==modern and game.get_node("Luther").visible!=modern,"wrong chapter")
+		await step(index,"intro")
+		check(ui.modern==modern and ui.ancient==(index==2) and game.get_node("Luther").visible==(index==0),"wrong chapter")
 		if modern: check(game.hall.visible and game.hall.has_node("White") and game.hall.has_node("Flowers"),"missing speakers")
 
 		await step(0,"scene")
+		if index==2:
+			check(game.archive.visible and not game.hall.visible and game.archive.has_node("Augustine") and game.archive.has_node("Pelagius"),"missing archive")
 		for p in 3:
 			var r = ui.chapter.ROUNDS[p]
-			check(game.active_page==p and (modern or game.illustration.get_child_count()>0),"illustration missing")
+			check(game.active_page==p and (index!=0 or game.illustration.get_child_count()>0),"illustration missing")
 			await read_round(r)
 			if p==1:
 				await investigate()
@@ -194,7 +204,7 @@ func play():
 				await exercise("reply",r.answer,3,"counter")
 				await exercise("counter",r.fair,2,"printed")
 				check(ui.printed[p]==r.replies[r.answer][2],"printed line")
-			if not modern: check(game.ink.all(func(mark): return mark.visible),"ink missing")
+			if index==0: check(game.ink.all(func(mark): return mark.visible),"ink missing")
 			await step(0,"scene" if p<2 else "finish")
 			if p==1:
 				var c = ui.investigation
@@ -225,6 +235,7 @@ func play():
 			key(KEY_ENTER)
 		await inspect()
 		check(ui.stage=="menu","chapter selector unavailable")
+		check(game.get_node("Luther").visible and (not game.archive or not game.archive.visible),"archive visible on menu")
 	ui.select_chapter(0)
 	ui.go("write")
 	await inspect()

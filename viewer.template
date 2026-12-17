@@ -21,7 +21,7 @@ canvas:active{cursor:grabbing}
 #names button:hover{color:#a54127;text-decoration:underline}
 #names small{display:block;margin:0 0 7px;letter-spacing:.24em}
 footer{border:none;border-top:1px solid #bfa989;color:#806c5b;letter-spacing:.1em;font-size:clamp(9px,.75vw,14px)}
-@media(max-width:760px){header,footer{flex-wrap:wrap}button{padding:8px}#names button{font-size:20px}footer span:last-child{display:none}#names:has(button:nth-child(2)){flex-wrap:wrap;gap:6px}#names:has(button:nth-child(2)) button{font-size:13px;flex:1 0 30%}}
+@media(max-width:1180px){header,footer{flex-wrap:wrap}button{padding:8px}#names button{font-size:20px}footer span:last-child{display:none}#names:has(button:nth-child(2)){flex-wrap:wrap;gap:6px}#names:has(button:nth-child(2)) button{font-size:13px;flex:1 0 30%}}
 </style>
 <header><div><small>Character studies &nbsp; / &nbsp; Debates in theology</small><h1>Reformation</h1></div>
 <nav><button id="all">Lineup</button><button id="prev" aria-label="Previous character">←</button><button id="next" aria-label="Next character">→</button><button id="detail">Portrait</button><button id="reset">Reset</button></nav></header>
@@ -132,7 +132,7 @@ function render(){
     })
     if(hidden)return
     set('shift',many?((i+.5)/models.length-.5)*2*span/width:0)
-    set('yaw',yaw+(many?[.04,.08,-.1,-.09,.04,.03,-.03][i]:0))
+    set('yaw',yaw+(many?[.04,.08,-.1,-.09,.04,.03,-.03,.09,-.09][i]:0))
     if(!portrait){
       gl.bindVertexArray(base.vao)
       set('edge',0)

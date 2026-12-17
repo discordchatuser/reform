@@ -49,7 +49,7 @@ func show_spread():
 	ui.caption("DEBATE" if spread else "SCRIPTURE",1100,39,260,18,GOLD,true,true)
 	if spread==0:
 		passage = ui.chapter.PASSAGE if ui.modern else r.scripture
-		ui.caption(Text.BIBLE.to_upper(),120,169,660,17,RUSSET,true)
+		ui.caption((ui.chapter.BIBLE if ui.ancient else Text.BIBLE).to_upper(),120,169,660,17,RUSSET,true)
 		ui.caption("Scroll or use ↑ ↓ to read",780,169,512,17,TEAL,true,true)
 		scroll = ScrollContainer.new()
 		scroll.position = Vector2(135,216)
@@ -75,7 +75,15 @@ func show_spread():
 			var label = "TRANSLATED EXCERPT    /    "+("1524" if side==0 else "1525")
 			var source
 			var credit
-			if ui.modern:
+			if ui.ancient:
+				author = "Augustine" if side==0 else "Caelestius" if ui.page==2 else "Pelagius"
+				label = "TRANSLATED EXCERPT" if side==0 else "TESTIMONY   /   TRANSLATED" if ui.page==2 else "FRAGMENT   /   TRANSLATED"
+				source = r.augustine if side==0 else r.other
+				work = source[0]
+				credit = "Sermon quoted in NPNF I.5, Introduction" if ui.page==0 else "Augustine   ·   Nicene and Post-Nicene Fathers"
+				if side==1:
+					credit = ["Quoted by Augustine, On the Grace of Christ I.8","Quoted by Augustine, On the Grace of Christ I.5","Preserved by Augustine, On Original Sin II.3"][ui.page]
+			elif ui.modern:
 				author = "James White" if side==0 else "Leighton Flowers"
 				label = "DEBATE PARAPHRASE    /    2024"
 				source = r.white if side==0 else r.flowers

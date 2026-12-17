@@ -13,8 +13,14 @@ var sans := SystemFont.new()
 var actions := []
 var page := 0
 const John = preload("john.gd")
-var modern := false
-var chapter = Text
+const Hippo = preload("hippo.gd")
+var chapter_index := 0
+var chapter:
+	get: return [Text,John,Hippo][chapter_index]
+var modern: bool:
+	get: return chapter_index==1
+var ancient: bool:
+	get: return chapter_index==2
 var stage := "menu"
 @onready var music = get_node("../Music")
 var investigation = preload("investigation.gd").new(self)
@@ -130,9 +136,8 @@ func aside(text, heading="PRINTER’S NOTE"):
 	caption(text,736,608,644,19 if text.length()>215 else 21,INK)
 
 func select_chapter(index):
-	modern = index==1
-	chapter = John if modern else Text
-	get_parent().select_hall(modern)
+	chapter_index = index
+	get_parent().select_room(index)
 	go("intro")
 
 func start_exchange():
@@ -162,19 +167,24 @@ func refresh():
 		return
 	reader.hide()
 	var r = chapter.ROUNDS[page]
+	var closing_question = ["The reader’s question","An audience question","The courier’s question"][chapter_index]
 	caption("Reformation",60,14,336,31,CREAM)
-	caption("CHAPTER SELECTION" if stage=="menu" else "CHAPTER   II     /     2024" if modern else "CHAPTER   I     /     1524 – 1525",378,24,290,16,GOLD,true)
+	caption("CHAPTER SELECTION" if stage=="menu" else ["CHAPTER   I     /     1524 – 1525","CHAPTER   II     /     2024","CHAPTER   III     /     AD 418"][chapter_index],378,24,290,16,GOLD,true)
 	if stage!="case":
-		caption("JAMES WHITE" if modern else ("MARTIN LUTHER" if stage=="menu" else "MARTIN LUTHER    ·    YOU"),255,481,246,15,CREAM,true,true)
-		caption("LEIGHTON FLOWERS" if modern else "ERASMUS",940,481,244,15,CREAM,true,true)
+		caption(["MARTIN LUTHER" if stage=="menu" else "MARTIN LUTHER    ·    YOU","JAMES WHITE","AUGUSTINE OF HIPPO"][chapter_index],255,481,246,15,CREAM,true,true)
+		caption(["ERASMUS","LEIGHTON FLOWERS","PELAGIUS"][chapter_index],940,481,244,15,CREAM,true,true)
 	if stage!="menu":
 		button("Chapters",Rect2(792,11,114,46),confirm_menu,false,true)
 	button("Music",Rect2(917,11,107,46),music.open,true,true)
 	match stage:
 		"case": investigation.render()
 		"menu":
-			text_panel("Select a chapter","Debates in theology","Investigate a printer’s mistake or a disputed claim in John 6. Inspect objects, pin evidence and reconstruct both sides before making your case.")
-			options(["Luther and Erasmus   ·   The will","White and Flowers   ·   John 6"],select_chapter)
+			text_panel("Select a chapter","Debates in theology","Find a printer’s mistake, test a claim about John 6 or restore a missing verb in Hippo. Inspect objects, pin evidence and reconstruct both sides before making your case.")
+			options(["Luther and Erasmus   ·   The will","White and Flowers   ·   John 6","Augustine and the Pelagians   ·   Grace"],select_chapter)
+		"intro" when ancient:
+			text_panel("Chapter III   /   Hippo","Augustine and the Pelagians",chapter.INTRO)
+			aside(chapter.MISSION,"THE ARCHIVE")
+			proceed("Begin as copyist   →",go.bind("scene"))
 		"intro" when modern:
 			text_panel("Chapter II   /   Houston","Does John 6:44 teach election?",chapter.INTRO)
 			aside(chapter.MISSION,"THE MODERATOR")
@@ -184,7 +194,7 @@ func refresh():
 			aside(chapter.MISSION,"THE PRINT SHOP")
 			proceed("Begin as Luther   →",go.bind("scene"))
 		"scene":
-			text_panel(("Exchange " if modern else "Page ")+ROMAN[page]+"   /   "+r.topic,r.title,r.scene)
+			text_panel(("Page " if chapter==Text else "Exchange ")+ROMAN[page]+"   /   "+r.topic,r.title,r.scene)
 			if page==2 and investigation.filed==3:
 				aside(investigation.data.next[investigation.route],"FROM YOUR NOTEBOOK   /   "+investigation.data.routes[investigation.route][0].to_upper())
 			else: aside(r.gloss,"IN THE MARGIN")
@@ -193,31 +203,32 @@ func refresh():
 			text_panel("Study question    /    "+r.topic,r.verse,r.reading+"\n"+r.prompt)
 			options(r.evidence.map(func(x): return x[0]),choose)
 		"reply":
-			text_panel(("Moderator   /   " if modern else "Erasmus   /   ")+r.topic,"Your follow-up?" if modern else "Your reply, Martin?",r.question)
+			text_panel(["Erasmus","Moderator","Copyist"][chapter_index]+"   /   "+r.topic,["Your reply, Martin?","Your follow-up?","What will you record?"][chapter_index],r.question)
 			options(r.replies.map(func(x): return x[0]),choose)
 		"counter":
 			text_panel("Compare the readings",r.title,r.challenge)
 			options(r.counter.map(func(x): return x[0]),choose)
 		"response":
 			text_panel(status[0],status[1],status[2])
-			aside(proof,"YOUR NOTES" if modern else "PROOF   "+ROMAN[page]+"    /    FRESH INK")
+			aside(proof,"YOUR NOTES" if chapter!=Text else "PROOF   "+ROMAN[page]+"    /    FRESH INK")
 			proceed(next_label,go.bind(next_stage))
 		"printed":
-			text_panel("Exchange "+ROMAN[page]+"   /   Recap" if modern else "Proof "+ROMAN[page]+"   /   Printed",r.title,r.argument)
-			var heading = "MODERATOR’S NOTES" if modern else "THE PRINTED LINE"
-			if page==1: heading = "CORRECTED RECORD" if modern else "CORRECTED MARGIN    /    OUGHT   ·   CAN?"
+			text_panel("Exchange "+ROMAN[page]+"   /   Recap" if chapter!=Text else "Proof "+ROMAN[page]+"   /   Printed",r.title,r.argument)
+			var heading = ["THE PRINTED LINE","MODERATOR’S NOTES","ARCHIVE ENTRY"][chapter_index]
+			if page==1: heading = ["CORRECTED MARGIN    /    OUGHT   ·   CAN?","CORRECTED RECORD","RESTORED   /   TO WILL AND TO DO"][chapter_index]
 			aside(printed[page],heading)
 			var label = "Meet the reader" if page==2 else "Turn the page"
+			if ancient: label = "Meet the courier" if page==2 else "Open the next file"
 			if modern: label = "Audience question" if page==2 else "Next exchange"
 			proceed(label+"   →",advance)
 		"finish":
-			text_panel("Closing discussion" if modern else "A copy leaves the press","An audience question" if modern else "The reader’s question",chapter.FINAL)
+			text_panel(["A copy leaves the press","Closing discussion","The last dispatch"][chapter_index],closing_question,chapter.FINAL)
 			options(["Choose a reply","Write my own sentence"],func(i): go("select" if i==0 else "write"))
 		"select":
-			text_panel("One last exchange","An audience question" if modern else "The reader’s question",chapter.FINAL)
+			text_panel("One last exchange",closing_question,chapter.FINAL)
 			options(chapter.ENDINGS.map(func(x): return x[0]),choose)
 		"write":
-			text_panel("In your own words","An audience question" if modern else "The reader’s question",chapter.FINAL+"\nCompare your sentence with the model answer. Your text stays here and is never graded.")
+			text_panel("In your own words",closing_question,chapter.FINAL+"\nCompare your sentence with the model answer. Your text stays here and is never graded.")
 			caption("YOUR SENTENCE",736,577,618,17,RED,true)
 			writing = LineEdit.new()
 			writing.position = Vector2(736,625)
@@ -233,16 +244,16 @@ func refresh():
 			proceed("Compare my sentence   →",compare)
 			actions.append(button("Choose a reply instead",Rect2(736,704,640,58),go.bind("select"),false,true))
 		"revise":
-			text_panel("Check your summary" if modern else "A reader objects","Check your explanation",chapter.ENDINGS[picked][1])
+			text_panel("Check your summary" if chapter!=Text else "A reader objects","Check your explanation",chapter.ENDINGS[picked][1])
 			aside(chapter.ENDINGS[picked][0],"YOUR ANSWER")
 			proceed("Try the question again",go.bind("finish"))
 		"end":
-			text_panel("Chapter II   /   Complete" if modern else "Chapter I   /   Complete","Your closing remarks" if modern else "A reply for the reader",chapter.SUMMARY)
+			text_panel("Chapter "+ROMAN[chapter_index]+"   /   Complete",["A reply for the reader","Your closing remarks","Your dispatch"][chapter_index],chapter.SUMMARY)
 			aside(proof,"YOUR SENTENCE" if not draft.is_empty() else "YOUR ANSWER")
-			proceed("Review your notes   →" if modern else "Read the three proofs   →",go.bind("book"))
+			proceed("Review your notes   →" if chapter!=Text else "Read the three proofs   →",go.bind("book"))
 		"book":
-			text_panel("Moderator’s notes" if modern else "The bound copy","Does John 6:44 settle it?" if modern else "Who takes the first step?",printed[0]+"\n\n"+printed[1])
-			aside(printed[2],"III    /    LEARNING" if modern else "III    /    ELECTION")
+			text_panel(["The bound copy","Moderator’s notes","The archive at Hippo"][chapter_index],["Who takes the first step?","Does John 6:44 settle it?","What does grace do?"][chapter_index],printed[0]+"\n\n"+printed[1])
+			aside(printed[2],"III    /    "+["ELECTION","LEARNING","ADAM AND CHRIST"][chapter_index])
 			proceed("Replay chapter",replay)
 	if stage not in ["menu","intro","end","book"]:
 		button("Reading room",Rect2(1040,11,196,46),toggle_notes,true,true)
@@ -262,19 +273,19 @@ func choose(i):
 	var line = r.replies[i] if stage=="reply" else r[stage][i]
 	proof = line[2] if stage=="reply" else line[0]
 	var speaker = "Erasmus" if stage=="reply" else "The apprentice"
-	status = ["Moderator’s notes" if modern else speaker, "A line worth keeping" if correct else "Revise this line",line[1]]
+	status = [[speaker,"Moderator’s notes","Copyist’s notes"][chapter_index], "A line worth keeping" if correct else "Revise this line",line[1]]
 	next_label = "Try another line"
 	next_stage = stage
 	if correct:
 		match stage:
 			"evidence":
-				next_label = "Ask a follow-up   →" if modern else "Hear Erasmus   →"
+				next_label = "Ask a follow-up   →" if chapter!=Text else "Hear Erasmus   →"
 				next_stage = "reply"
 			"reply":
-				next_label = "Test the argument   →" if modern else "Consider his objection   →"
+				next_label = "Test the argument   →" if chapter!=Text else "Consider his objection   →"
 				next_stage = "counter"
 			"counter":
-				next_label = "Review the exchange   →" if modern else "Read the printed page   →"
+				next_label = "Review the exchange   →" if chapter!=Text else "Read the printed page   →"
 				next_stage = "printed"
 				printed.append(r.replies[r.answer][2])
 	get_parent().print_page(page,{"evidence":2,"reply":6,"counter":10}[stage] if correct else 1)
@@ -318,9 +329,8 @@ func replay(menu=false):
 	page = 0
 	reader.scroll_top = 0
 	if menu:
-		modern = false
-		chapter = Text
-		get_parent().select_hall(false)
+		chapter_index = 0
+		get_parent().select_room(0)
 	else: get_parent().print_page(0,0)
 	go("menu" if menu else "intro")
 	draft = ""

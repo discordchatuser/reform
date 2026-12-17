@@ -200,6 +200,10 @@ func furnish():
 	orb(quill,Vector3(0,.69,0),.098,PAGE).scale = Vector3(1,3.75,.25)
 
 func print_page(index, marks):
+	if archive and archive.visible:
+		active_page = index
+		tablet.text = ["VINE   /   BRANCH","TO WILL\nAND TO DO" if marks==10 else "TO  …\nAND TO DO","ADAM   /   CHRIST"][index]
+		return
 	if hall and hall.visible:
 		active_page = index
 		topic.text = ["GIVING","DRAWING","LEARNING"][index]
@@ -271,11 +275,101 @@ func twins():
 var hall: Node3D
 var topic: Label3D
 
-func select_hall(modern):
-	if modern and not hall: build_hall()
+var archive: Node3D
+var tablet: Label3D
+
+func build_archive():
+	archive = group(self,Vector3.ZERO)
+	var stone = "e6ae76"
+	box(archive,Vector3(0,-.08,0),Vector3(9,.16,5),"a25942")
+	for i in range(-9,10):
+		box(archive,Vector3(i*.42,0,0),Vector3(.406,.012,1.82),"d59561" if i%2==0 else "c77f56")
+	# The sea and sky sit behind the portico.
+	box(archive,Vector3(0,.55,-2.2),Vector3(9,4,.12),"f7b57e",true)
+	box(archive,Vector3(0,.07,-2.08),Vector3(9,.84,.12),"42878b",true)
+	orb(archive,Vector3(.34,.85,-1.95),.22,"fff1b4",true)
+	var boat = group(archive,Vector3(-.08,.545,-1.81))
+	box(boat,Vector3.ZERO,Vector3(.46,.054,.09),DARK)
+	box(boat,Vector3(0,.19,0),Vector3(.016,.38,.016),WOOD)
+	for i in 12:
+		var width = .018*(i+1)
+		box(boat,Vector3(width*.5+.013,.35-i*.023,0),Vector3(width,.024,.014),PAGE,true)
+	for j in 9:
+		box(archive,Vector3(sin(j*4.0)*.53,.46-.033*j,-1.96),Vector3(.18+.1*(j%3),.012,.02),"ffcf89",true)
+	for s in [-1,1]:
+		box(archive,Vector3(s*2.47,1,-1.49),Vector3(3,3,.17),"a75239")
+		for x in [1.12,2.22,3.19]:
+			var column = group(archive,Vector3(s*x,0,-1.21))
+			tube(column,Vector3(0,1,0),.155,2,stone,.124)
+			for y in [.11,.21,.98,1.08]:
+				tube(column,Vector3(0,y,0),.185,.074,GOLD if y==.21 or y==.98 else PAGE)
+		for j in 5:
+			box(archive,Vector3(s*2.7,.48+j*.24,-1.3),Vector3(.9,.028,.06),"cc7947")
+		var f = (preload("res://models/augustine-of-hippo.glb") if s<0 else preload("res://models/pelagius.glb")).instantiate()
+		archive.add_child(f)
+		f.name = "Augustine" if s<0 else "Pelagius"
+		f.position = Vector3(s*1.58,.08,-.12)
+		f.rotation.y = -s*.23
+		tube(archive,Vector3(s*1.58,.04,-.12),.5,.08,DARK,.49)
+		var desk = group(archive,Vector3(s*2.67,0,.2))
+		desk.rotation.y = -s*.28
+		box(desk,Vector3(0,.22,0),Vector3(.77,.44,.55),DARK)
+		box(desk,Vector3(0,.46,0),Vector3(1.04,.08,.68),WOOD)
+		box(desk,Vector3(0,.415,0),Vector3(1,.02,.65),GOLD)
+		var lamp = group(desk,Vector3(.37*s,.51,-.16))
+		tube(lamp,Vector3(0,.085,0),.115,.18,GOLD,.06)
+		tube(lamp,Vector3(0,.19,0),.06,.105,HONEY,.155)
+		orb(lamp,Vector3(0,.342,0),.063,"ffed98",true).scale.y = 1.9
+		if s<0:
+			var codex = book(desk,Vector3(-.03,.78,.12),.5,.13,.61,WINE)
+			codex.rotation.x = 1.24
+			for size in [Vector3(.038,.01,.38),Vector3(.24,.01,.04)]:
+				box(codex,Vector3(0,.069,-.05),size,GOLD)
+		else:
+			for i in 3:
+				var roll = group(desk,Vector3(.16*i-.23,.515,.06))
+				roll.rotation.z = -.21+i*.2
+				var h = .52+.21*(i%2)
+				tube(roll,Vector3(0,h*.5,0),.072,h,PAGE)
+				tube(roll,Vector3(0,h,.0),.045,.006,WOOD)
+				tube(roll,Vector3(0,h*.45,0),.076,.067,WINE)
+	for i in 19:
+		var a = PI*(i+.5)/19
+		var arch = group(archive,Vector3(cos(a)*1.1,.55+sin(a)*1.1,-1.18))
+		arch.rotation.z = a
+		box(arch,Vector3.ZERO,Vector3(.33,.19,.31),stone if i%2 else PAGE)
+		box(arch,Vector3(-.145,0,.16),Vector3(.05,.18,.021),GOLD)
+	box(archive,Vector3(-.59,1.28,-.71),Vector3(.68,.025,.025),"47643c").rotation.z = -.14
+	box(archive,Vector3(-.5,1.2,-.62),Vector3(.025,.18,.21),"47643c")
+	for i in 7:
+		var leaf = orb(archive,Vector3(-.77+i*.096,1.26+.086*sin(i*.8),-.66),.066,"406b43")
+		leaf.scale = Vector3(.71,1.65,.7)
+		leaf.rotation.z = i*.79
+	for i in 7:
+		orb(archive,Vector3(-.5,1.0,-.54) if i==6 else Vector3(-.56+.069*(i%3),1.15-.075*floor(i/3.0),-.54),.051,"673652")
+	box(archive,Vector3(0,.28,.12),Vector3(1.54,.56,.44),DARK)
+	var wax = group(archive,Vector3(0,.53,.36))
+	wax.rotation.x = -.2
+	box(wax,Vector3.ZERO,Vector3(1.62,.67,.13),HONEY)
+	box(wax,Vector3(0,0,.07),Vector3(1.51,.565,.02),"452831")
+	for x in [-.71,.71]:
+		for y in [-.235,.235]: orb(wax,Vector3(x,y,.09),.021,GOLD)
+	tablet = Label3D.new()
+	wax.add_child(tablet)
+	tablet.position.z = .095
+	tablet.font_size = 58
+	tablet.pixel_size = .0027
+	tablet.modulate = Color(PAGE)
+	tablet.outline_size = 0
+
+
+func select_room(index):
+	if index==1 and not hall: build_hall()
+	if index==2 and not archive: build_archive()
+	var room = [null,hall,archive][index]
 	for child in get_children():
 		if child is Node3D and child not in [camera,clue_light] and not child is DirectionalLight3D:
-			child.visible = modern if child==hall else not modern
+			child.visible = child==room if child in [hall,archive] else index==0
 	active_page = -1
 	print_page(0,0)
 
@@ -319,6 +413,7 @@ func build_hall():
 		topic = label
 
 func clue_positions():
+	if archive and archive.visible: return [Vector2(151,379),Vector2(720,299),Vector2(1289,379)]
 	if not hall or not hall.visible: return [Vector2(169,367),Vector2(720,270),Vector2(1271,367)]
 	return [Vector2(378,372),Vector2(720,337),Vector2(1062,372)]
 
@@ -328,10 +423,17 @@ func frame_clue(index):
 	camera.transform = wide
 	camera.size = 6.65
 	clue_light.light_energy = 0
-	if not modern:
+	if not modern and not (archive and archive.visible):
 		$Luther.visible = index<0
 		$Erasmus.visible = index<0
 	if index<0: return
+	if archive and archive.visible:
+		var point = Vector3((index-1)*2.67,.53 if index==1 else .81,.36)
+		camera.size = 3.35 if index==1 else 2.68
+		camera.position = point+camera.basis.z*8-camera.basis.y*camera.size*.13
+		clue_light.position = point+Vector3(0,.34,.53)
+		clue_light.light_energy = .65
+		return
 	var x = (index-1)*(1.58 if modern else 2.56)
 	if modern:
 		camera.size = 4.45

@@ -10,7 +10,9 @@ const cast = [
   ["Michael Servetus","782737","de884e","ad4340","562125","a83e29","c78b30", [4,2,150],[5,-10,21]],
   ["Erasmus of Rotterdam","392738","784352","644052","b4a18b","e8ceb0","86704c", [-4,4,151],[7,8,-22]],
   ["James White","272c43","922744","424963","bfb5ae","f8f0e3","527589",[0,1,151],[-3,-3,11]],
-  ["Leighton Flowers","294768","24605d","416388","523631","996448","537979",[0,2,150],[4,5,-12]]
+  ["Leighton Flowers","294768","24605d","416388","523631","996448","537979",[0,2,150],[4,5,-12]],
+  ["Augustine of Hippo","732d46","dda456","f3d7af","413337","84746b","b9874a",[0,1,151],[-3,-6,12]],
+  ["Pelagius","235357","bb7339","e5c290","693d2d","ae6946","5d836e",[1,1,151],[4,6,-13]]
 ]
 const ink="201928", boot="352534", leather="633732", gold="dca35c", light="ffe49e",
   skin="ffd4b3", blush="ed997e", ivory="fff0cf", paper="eed3a3", white="fffaf0"
@@ -64,7 +66,7 @@ function rod(name,c,p,q,r,s=r,n=12) {
 }
 const both=[-1,1]
 const lerp=(p,q,f)=>p.map((v,i)=>v+(q[i]-v)*f)
-function face(id,hair,shine,iris) {
+function face(id,hair,shine,iris,skin="ffd4b3") {
   const round=id===0, beard=id===1||id===2, er=id===4, fire=id===3
   const width=round?18.6:17
   loft('portrait',skin,[[-15,0,6,2.3,3.4],[-13,0,4,8,8.6],[-10,0,2,round?14.8:12.6,12.4],
@@ -74,11 +76,11 @@ function face(id,hair,shine,iris) {
     oval('flush',blush,[s*width,1.48,-4.8],[1.28,.45,2.3],[0,12*s,0])
     group([s*7.55,round?14.45:14.2,-3.5],[0,0,s*(round?21:24)],()=>{
       const flip=arr=>arr.map(([x,z])=>[s*x,z])
-      const slope=[.1,1.1,1.55,.65,-.55,.75,-.18][id]
+      const slope=[.1,1.1,1.55,.65,-.55,.75,-.18,1.2,.19][id]
       const top=3+slope
       cutout('lash',ink,flip([[-5.35,2.8],[3.5,top+.7],[6.6,top+1],[5.15,top-.65],[4.5,-1.8],[2.4,-3.65],[-1.8,-3.86],[-4.6,-2.1]]),-.31,1.05)
       cutout('eye',white,flip([[-4.65,1.85],[4.28,top-.45],[3.8,-1.55],[2,-3.12],[-1.8,-3.26],[-4,-1.72]]),.25,.25)
-      const gx=-.38*s+[-.4,.45,-.35,-.65,.6,.45,-.5][id]
+      const gx=-.38*s+[-.4,.45,-.35,-.65,.6,.45,-.5,.55,-.53][id]
       oval('limbal',ink,[gx,.43,-.36],[3.05,.22,3.43])
       oval('iris',iris,[gx,.62,-.47],[2.52,.21,2.91])
       oval('pupil',ink,[gx,.79,.18],[1.58,.16,2.33])
@@ -90,6 +92,7 @@ function face(id,hair,shine,iris) {
     })
   }
   loft('nose',skin,[[-8,0,15,1,.85],[-7.4,0,15.5,1.08,1.48],[-5,0,15.25,.32,.52]],6,0)
+  if(id>=7) return ancientPortrait(id===7,hair,shine)
   if(id>=5) return modernPortrait(id===5,hair,shine)
   if(!beard){
     const curve=fire||round?.6:er?.23:-.25
@@ -237,7 +240,78 @@ function speaker(id){
   cutout('silk',james?lining:ivory,[[8,112],[10,115],[12,113],[14,114],[15,111]],10.6)
   block('welt',silk,[11.5,10.7,111],[8,.8,1.4])
 }
+function ancientPortrait(bishop,hair,shine) {
+  oval('curls',hair,[0,-5,2],[18.6,14,17],[0,0,0],24)
+  for(let j=0;j<18;j++){
+    const a=j*Math.PI/9,front=Math.cos(a)
+    for(let k=0;k<2;k++){
+      const r=15.7-k*4
+      oval('curl',j%4===1?shine:hair,[r*Math.sin(a),r*front-1,3+k*8+front*(bishop?10:5)],[4,4,4.8],[0,j*19,0],10)
+    }
+  }
+  oval('crown',hair,[0,-1,15],[12,11,5],[0,0,0],16)
+  const end=bishop?-25:-18
+  loft('beard',hair,[[end,0,13,2,2],[end+3,0,12,8,5],[-12,0,8,13,8],[-10,0,7,13,8]],16)
+  for(const s of both){
+    rod('sideburn',hair,[s*16,5,1],[s*10,10,-13],2.4,4.4)
+    for(let j=0;j<3;j++)
+      oval('lock',j===1?shine:hair,[(3+j*4)*s,14-j*1.5,end+6+j*2],[3.4,3.3,bishop?6:4],[0,17*s,0],12)
+    oval('whisker',shine,[s*5,15,-10],[6,2,2],[0,s*14,0])
+  }
+  oval('lip',ink,[0,16.9,-11.5],[2.2,.4,.53])
+}
+function ancient(id) {
+  const [,coat,lining,silk,hair,shine,iris,head,angles]=cast[id]
+  const bishop=id===7, side=bishop?-1:1, skin=bishop?'b77454':'ffd4b3'
+  rod('neck',skin,[0,0,121],head,5,5)
+  loft('tunic',silk,[[9,0,0,22,14],[63,0,0,17,11],[98,0,0,13,9],[120,0,0,18,10],[128,0,0,6,6]],20)
+  for(const s of both) {
+    const x=11*s,d=s*side*4
+    rod("ankle",skin,[x,d,4],[x,d,16],2.7,3.3)
+    oval('foot',skin,[x,d+3,4],[4,9,3])
+    oval('sandal',leather,[x,d+3,1.4],[4.6,10,1.4])
+    for(const offset of [2,7])oval('strap',leather,[x,d+offset,5],[4.2,1.4,2.1])
+    for(const j of [0,1])rod('stripe',lining,[x+j*s*3,12-j,10],[s*(6+j*2),9-j,110],j?.46:1.35)
+    const sh=[s*16,0,119],el=[s*23,1,97],grip=s===side
+    const hand=grip?[s*13,18,99]:[s*32,14,bishop?117:112]
+    rod('sleeve',coat,sh,el,7,6)
+    oval('shoulder',coat,sh,[7,8,7])
+    oval('elbow',coat,el,[6,6,6])
+    rod('sleeve',silk,el,lerp(el,hand,.93),6,4)
+    rod('cuff',lining,lerp(el,hand,.68),lerp(el,hand,.81),5.2)
+    oval('palm',skin,hand,[3.9,3,4])
+    const [a,b,c]=hand
+    for(let f=0;f<4;f++){
+      const q=[a+s*(grip?-5:5-f*.8),b+2,c+2-f*1.45+(grip?0:4-f*.7)]
+      rod('digit',skin,[a,b+2,c+2-f*1.45],q,1.1,.85)
+      oval('tip',skin,q,[.9,.9,.9])
+    }
+    oval('thumb',skin,[a-s*3,b+1,c+2],[1.65,2,3],[0,-s*26,0])
+  }
+  const rows=[[129,8,7],[123,21,12],[109,20,13],[87,18,13],[58,20,15],[34,24,17]]
+  const folds=Array.from({length:25},(_,i)=>i)
+  function cloth(i,j){
+    const [z,w,d]=rows[j],a=.08+i*(Math.PI-.08)/12,flute=(i%2?-.6:.6)*j*.51
+    return [side*(w+flute)*Math.sin(a),(d+flute)*Math.cos(a)-.5,z+Math.sin(a+.75)*j*3.6]
+  }
+  panel('pallium',coat,rows.map((_,j)=>folds.map(i=>cloth(i,j))),.85,30)
+  for(const t of [0,.24])panel('trim',t?gold:lining,folds.map(i=>[t,t+(t?.045:.19)].map(k=>lerp(cloth(i,5),cloth(i,4),k))),1.21)
+  for(const n of [0,1,2]){
+    const band=[[-13,10,124],[-7,14,115],[5,15,108],[16,9,100]]
+    panel('drape',n===0?lining:n===1?coat:gold,band.map(([x,d,z])=>[0,n===0?12:n===1?9:1].map(k=>[side*(x-k*.37),d+n*.58,z-k-(n===2?7:0)])),.7)
+  }
+  oval('fibula',gold,[-14*side,12,122],[3.9,1.5,3.9])
+  oval('stone',lining,[-14*side,13,122],[2.7,1,2.7])
+  if(bishop)group([-9,16,101],[-8,-13,0],()=>book('234854',23,18))
+  else group([13,18,99],[0,24,0],()=>{
+    rod('papyrus',paper,[0,0,-15],[0,0,18],2.8)
+    for(const z of [-7,8])rod('tie',lining,[0,0,z],[0,0,z+2],3.1)
+    rod('hollow',leather,[0,0,18],[0,0,18.2],1.7)
+  })
+  group(head,angles,()=>face(id,hair,shine,iris,skin))
+}
 function figure(id) {
+  if(id>=7)return ancient(id)
   if(id>=5)return speaker(id)
   const [,coat,lining,silk,hair,shine,iris,head,angles]=cast[id]
   const l=id===0, cal=id===1, k=id===2, sv=id===3, er=id===4
