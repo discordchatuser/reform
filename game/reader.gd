@@ -7,6 +7,7 @@ const RUSSET = Color("842e2a")
 const TEAL = Color("20564f")
 const LINE = Color("b18a50")
 var spread := 0
+var scroll_top := 0
 var passage := ""
 var scroll: ScrollContainer
 @onready var ui = get_parent()
@@ -59,6 +60,12 @@ func show_spread():
 		body.add_theme_constant_override("line_spacing",9)
 		body.custom_minimum_size.x = 1120
 		body.reparent(scroll,false)
+		if ui.stage=="case" and ui.investigation.mode=="inspect":
+			var target = ui.investigation.data.phrases[ui.investigation.clue]
+			var index = passage.find(target)
+			if index>=0: focus_line.call_deferred(body,index)
+		else:
+			scroll.set_deferred("scroll_vertical",scroll_top)
 	else:
 		for side in 2:
 			var x = 113+side*652
@@ -85,7 +92,9 @@ func show_spread():
 			ui.caption(source[2],x,551,558,20,ui.MUTED)
 			ui.caption(credit,x,657,558,15,color,true)
 	var forward = "Compare speakers" if ui.modern else "Compare authors"
-	if spread: forward = "Return to debate" if ui.notes else "Answer the question"
+	if spread:
+		forward = "Investigate the case" if ui.page==1 else "Answer the question"
+		if ui.notes: forward = "Return to debate"
 	var next = ui.button(forward+"   →",Rect2(1035,804,340,60),turn.bind(1),true)
 	ui.actions.append(next)
 	ui.button("←   Scripture" if spread else "←   Back",Rect2(65,804,212,60),turn.bind(-1))
@@ -93,6 +102,13 @@ func show_spread():
 		ui.button("Return to debate",Rect2(290,804,208,60),close,false,true)
 	ui.button("Music",Rect2(640,804,160,60),ui.music.open,false,true)
 	next.grab_focus()
+
+func focus_line(body,index):
+	if not is_instance_valid(body) or body.get_parent()!=scroll: return
+	var before = body.text.left(index)
+	var font = body.get_theme_font("font")
+	var height = font.get_multiline_string_size(before,HORIZONTAL_ALIGNMENT_LEFT,body.size.x,25).y
+	scroll.scroll_vertical = int(height)-115
 
 func _input(event):
 	if not visible or not event is InputEventKey or not event.pressed: return
@@ -112,13 +128,15 @@ func _input(event):
 	get_viewport().set_input_as_handled()
 
 func turn(delta):
+	if spread==0: scroll_top = scroll.scroll_vertical
 	var target = spread+delta
 	if target<0 or (ui.notes and target>1): close()
-	elif target>1: ui.go("evidence")
+	elif target>1: ui.start_exchange()
 	else:
 		spread = target
 		ui.refresh()
 
 func close():
+	if spread==0: scroll_top = scroll.scroll_vertical
 	if ui.notes: ui.toggle_notes()
 	else: ui.go("scene")

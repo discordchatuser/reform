@@ -33,10 +33,26 @@ func run():
 			peak = max(peak, abs(frame.x), abs(frame.y))
 		print(song.text," peak ",peak)
 		passed = passed and peak > .001 and peak < .55 and music.playing and music.get_playback_position()<3
-	music.mute.button_pressed = true
-	passed = passed and music.volume_linear==0
 	var last = music.stream
 	music.stop()
+	await create_timer(.15).timeout
+	capture.clear_buffer()
+	music.accent()
+	await create_timer(.17).timeout
+	var cue = capture.get_buffer(capture.get_frames_available())
+	var audible = false
+	for frame in cue:
+		if frame.length()>.001: audible = true
+	music.mute.button_pressed = true
+	music.accent()
+	await create_timer(.13).timeout
+	capture.clear_buffer()
+	await create_timer(.22).timeout
+	var silent = capture.get_frames_available()>0
+	for frame in capture.get_buffer(capture.get_frames_available()):
+		if frame.length()>.0001: silent = false
+	print("Notebook sound and mute: ",audible and silent)
+	passed = passed and music.volume_linear==0 and audible and silent
 	AudioServer.remove_bus_effect(0, 0)
 	game.queue_free()
 	await create_timer(.35).timeout

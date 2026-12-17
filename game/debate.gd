@@ -17,6 +17,7 @@ var modern := false
 var chapter = Text
 var stage := "menu"
 @onready var music = get_node("../Music")
+var investigation = preload("investigation.gd").new(self)
 var reader = preload("reader.gd").new()
 var notes := false
 var help_open := false
@@ -53,9 +54,12 @@ func _draw():
 		diamond(p,8,GOLD if p.y<100 else RED)
 	for x in [17,1423]:
 		for y in [537,883]: diamond(Vector2(x,y),6,RED)
-	for x in [378,1062]:
-		draw_rect(Rect2(x-121,474,242,35),Color("26151df4"))
-		draw_rect(Rect2(x-121,474,242,35),GOLD,false,1.2)
+	if stage=="case" and not help_open:
+		investigation.draw()
+	elif not help_open:
+		for x in [378,1062]:
+			draw_rect(Rect2(x-121,474,242,35),Color("26151df4"))
+			draw_rect(Rect2(x-121,474,242,35),GOLD,false,1.2)
 	for i in 3:
 		diamond(Vector2(674+i*46,35),9,GOLD if i<printed.size() else Color("856155"))
 
@@ -131,7 +135,12 @@ func select_chapter(index):
 	get_parent().select_hall(modern)
 	go("intro")
 
+func start_exchange():
+	if page==1: investigation.begin()
+	else: go("evidence")
+
 func go(next):
+	if stage=="case" and next!="case": get_parent().frame_clue(-1)
 	reader.spread = 1 if modern and page>0 and next=="reading" else 0
 	stage = next
 	notes = false
@@ -155,14 +164,16 @@ func refresh():
 	var r = chapter.ROUNDS[page]
 	caption("Reformation",60,14,336,31,CREAM)
 	caption("CHAPTER SELECTION" if stage=="menu" else "CHAPTER   II     /     2024" if modern else "CHAPTER   I     /     1524 – 1525",378,24,290,16,GOLD,true)
-	caption("JAMES WHITE" if modern else ("MARTIN LUTHER" if stage=="menu" else "MARTIN LUTHER    ·    YOU"),255,481,246,15,CREAM,true,true)
-	caption("LEIGHTON FLOWERS" if modern else "ERASMUS",940,481,244,15,CREAM,true,true)
+	if stage!="case":
+		caption("JAMES WHITE" if modern else ("MARTIN LUTHER" if stage=="menu" else "MARTIN LUTHER    ·    YOU"),255,481,246,15,CREAM,true,true)
+		caption("LEIGHTON FLOWERS" if modern else "ERASMUS",940,481,244,15,CREAM,true,true)
 	if stage!="menu":
 		button("Chapters",Rect2(792,11,114,46),confirm_menu,false,true)
 	button("Music",Rect2(917,11,107,46),music.open,true,true)
 	match stage:
+		"case": investigation.render()
 		"menu":
-			text_panel("Select a chapter","Debates in theology","Read the passage, compare both sides of the argument and test your understanding. Take as much time as you need.")
+			text_panel("Select a chapter","Debates in theology","Investigate a printer’s mistake or a disputed claim in John 6. Inspect objects, pin evidence and reconstruct both sides before making your case.")
 			options(["Luther and Erasmus   ·   The will","White and Flowers   ·   John 6"],select_chapter)
 		"intro" when modern:
 			text_panel("Chapter II   /   Houston","Does John 6:44 teach election?",chapter.INTRO)
@@ -174,7 +185,9 @@ func refresh():
 			proceed("Begin as Luther   →",go.bind("scene"))
 		"scene":
 			text_panel(("Exchange " if modern else "Page ")+ROMAN[page]+"   /   "+r.topic,r.title,r.scene)
-			aside(r.gloss,"IN THE MARGIN")
+			if page==2 and investigation.filed==3:
+				aside(investigation.data.next[investigation.route],"FROM YOUR NOTEBOOK   /   "+investigation.data.routes[investigation.route][0].to_upper())
+			else: aside(r.gloss,"IN THE MARGIN")
 			proceed("Compare the speakers   →" if modern and page>0 else "Read the passage   →",go.bind("reading"))
 		"evidence":
 			text_panel("Study question    /    "+r.topic,r.verse,r.reading+"\n"+r.prompt)
@@ -191,7 +204,9 @@ func refresh():
 			proceed(next_label,go.bind(next_stage))
 		"printed":
 			text_panel("Exchange "+ROMAN[page]+"   /   Recap" if modern else "Proof "+ROMAN[page]+"   /   Printed",r.title,r.argument)
-			aside(printed[page],"MODERATOR’S NOTES" if modern else "THE PRINTED LINE")
+			var heading = "MODERATOR’S NOTES" if modern else "THE PRINTED LINE"
+			if page==1: heading = "CORRECTED RECORD" if modern else "CORRECTED MARGIN    /    OUGHT   ·   CAN?"
+			aside(printed[page],heading)
 			var label = "Meet the reader" if page==2 else "Turn the page"
 			if modern: label = "Audience question" if page==2 else "Next exchange"
 			proceed(label+"   →",advance)
@@ -269,6 +284,7 @@ func advance():
 	if page==2: go("finish")
 	else:
 		page += 1
+		if not modern: reader.scroll_top = 0
 		get_parent().print_page(page,0)
 		go("scene")
 
@@ -296,9 +312,11 @@ func confirm_menu():
 	prompt.popup_centered()
 
 func replay(menu=false):
+	investigation.reset()
 	printed.clear()
 	proof = ""
 	page = 0
+	reader.scroll_top = 0
 	if menu:
 		modern = false
 		chapter = Text
@@ -314,13 +332,14 @@ func toggle_notes():
 
 func toggle_help():
 	help_open = not help_open
+	queue_redraw()
 	if not help_open:
 		refresh()
 		return
 	clear_paper()
 	caption("Reformation",60,14,336,31,CREAM)
-	text_panel("Debates in theology","How to play","Play Luther in the print shop or moderate the John 6 debate. Compare the arguments, then choose a fair reply or follow-up. Revise as often as you like.")
-	aside("Click a reply or press 1, 2 or 3. M opens music. Tab moves between controls. Enter activates a focused button. N opens the readings. Scroll with ↑ and ↓. Use ← and → to switch readings. Esc returns to your place.","KEYBOARD AND MOUSE")
+	text_panel("Debates in theology","How to play","Inspect markers and pin evidence in each chapter’s second exchange. Press the claim for a hint. Challenge or concede, then present your pins and reconstruct both arguments.")
+	aside("Use number keys for choices and clues. M opens music. Tab moves between controls. Enter activates a focused button. N opens the readings. Scroll with ↑ and ↓. Use ← and → to switch readings. Esc returns to your place.","KEYBOARD AND MOUSE")
 	proceed("Return",toggle_help)
 	actions[0].grab_focus()
 
@@ -328,6 +347,7 @@ func _unhandled_key_input(event):
 	if reader.visible or not event.is_pressed() or event.is_echo(): return
 	if event.keycode == KEY_ESCAPE:
 		if help_open: toggle_help()
+		elif stage=="case" and investigation.mode in ["inspect","press","notes","retry"]: investigation.change("explore")
 	elif not help_open and not writing:
 		if event.keycode==KEY_M: music.open()
 		if event.keycode==KEY_N and stage not in ["menu","intro","end","book"]: toggle_notes()

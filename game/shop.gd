@@ -59,15 +59,23 @@ func group(parent, p):
 	node.position = p
 	return node
 
+var camera = Camera3D.new()
+var wide: Transform3D
+var clue_light = OmniLight3D.new()
+
 func _ready():
 	rng.seed = 1525
-	var camera = Camera3D.new()
+	add_child(clue_light)
+	clue_light.light_energy = 0.0
+	clue_light.light_color = Color("ffdaa0")
+	clue_light.omni_range = 1.8
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.keep_aspect = Camera3D.KEEP_WIDTH
 	camera.size = 6.65
 	camera.position = Vector3(0, 2.4, 8)
 	add_child(camera)
 	camera.look_at(Vector3(0, 0.14, 0))
+	wide = camera.transform
 	var env = Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color("33232a")
@@ -99,7 +107,7 @@ func _ready():
 		figure.rotation.y = -s*.26
 		book(self, Vector3(s*1.58, .065, -.12), 1.05, .13, .84, WINE if s < 0 else TEAL).rotation.y = -.13*s
 		candle(Vector3(s*2.45, 0, .24), .68 if s < 0 else .46)
-		candle(Vector3(s*2.71, 0, .06), .36 if s < 0 else .82)
+		candle(Vector3(s*2.71, 0, -.46 if s<0 else .06), .36 if s < 0 else .82)
 		var angle = -s*.085
 		var half = book(self, Vector3(s*.5, .104, .16), .99, .14, 1.03, DARK)
 		half.rotation.z = angle
@@ -135,7 +143,7 @@ func candle(p, height):
 
 func furnish():
 	for i in 12:
-		box(self,Vector3(0,-.087,i*.31-1.55),Vector3(9,.17,.305),["8a4b33","84432f","915136"][i%3])
+		box(self,Vector3(0,-.087,i*.31-1.55),Vector3(11,.17,.305),["8a4b33","84432f","915136"][i%3])
 	box(self,Vector3(0,1,-3.45),Vector3(10,6,.24),"46292a")
 	for s in [-1,1]:
 		for x in [1.18,2.35,3.48]:
@@ -170,7 +178,20 @@ func furnish():
 	box(press,Vector3(.38,1.245,-1.55),Vector3(1.37,.05,.072),HONEY).rotation.z = .15
 	orb(press,Vector3(1.05,1.34,-1.55),.073,GOLD)
 	for i in 4:
-		book(self,Vector3(-3,.072+i*.146,.23),.84,.145,.68,BINDINGS[i]).rotation.y = .14*i
+		var volume = book(self,Vector3(-3,.072+i*.146,.23),.84,.145,.68,BINDINGS[i])
+		volume.rotation.y = .14*i
+		if i==3:
+			box(volume,Vector3(0,.074,0),Vector3(.66,.005,.54),GOLD)
+			box(volume,Vector3(0,.078,0),Vector3(.63,.005,.51),WINE)
+			box(volume,Vector3(0,.082,0),Vector3(.035,.005,.36),GOLD)
+			box(volume,Vector3(0,.082,-.055),Vector3(.23,.005,.032),GOLD)
+	var letter = group(self,Vector3(3.65,.02,-.16))
+	letter.rotation.y = -.24
+	box(letter,Vector3.ZERO,Vector3(.82,.025,1.08),PAGE)
+	for line in 7:
+		box(letter,Vector3(-.025,.017,-.36+line*.09),Vector3(.55-.035*(line%3),.008,.013),WOOD)
+	tube(letter,Vector3(.21,.037,.34),.11,.04,WINE)
+	tube(letter,Vector3(.21,.061,.34),.055,.014,GOLD)
 	tube(self,Vector3(2.99,.11,.21),.145,.22,"20202b",.092)
 	tube(self,Vector3(2.99,.23,.21),.095,.05,GOLD)
 	var quill = group(self,Vector3(2.99,.25,.21))
@@ -217,6 +238,8 @@ func apple():
 		tube(person,Vector3(0,.694,0),.137,.07,WOOD,.074)
 	orb(illustration,Vector3(.09,.087,.11),.091,"dc3625")
 
+var proof_type: Label3D
+
 func type_blocks():
 	for s in [-1,1]:
 		var piece = group(illustration,Vector3(s*.409,.283,0))
@@ -224,6 +247,7 @@ func type_blocks():
 		box(piece,Vector3.ZERO,Vector3(.773,.561,.16),DARK)
 		box(piece,Vector3(0,0,.084),Vector3(.728,.51,.02),WINE if s<0 else TEAL)
 		var label = Label3D.new()
+		if s>0: proof_type = label
 		label.text = "OUGHT" if s<0 else "CAN"
 		label.font_size = 72
 		label.pixel_size = .0024
@@ -250,7 +274,7 @@ var topic: Label3D
 func select_hall(modern):
 	if modern and not hall: build_hall()
 	for child in get_children():
-		if child is Node3D and not (child is Camera3D or child is DirectionalLight3D):
+		if child is Node3D and child not in [camera,clue_light] and not child is DirectionalLight3D:
 			child.visible = modern if child==hall else not modern
 	active_page = -1
 	print_page(0,0)
@@ -293,3 +317,28 @@ func build_hall():
 		label.outline_size = 0
 		label.modulate = Color(PAGE if i==1 else GOLD)
 		topic = label
+
+func clue_positions():
+	if not hall or not hall.visible: return [Vector2(169,367),Vector2(720,270),Vector2(1271,367)]
+	return [Vector2(378,372),Vector2(720,337),Vector2(1062,372)]
+
+func frame_clue(index):
+	# Use a fixed cut so the projection stays aligned with the inspection markers.
+	var modern = hall and hall.visible
+	camera.transform = wide
+	camera.size = 6.65
+	clue_light.light_energy = 0
+	if not modern:
+		$Luther.visible = index<0
+		$Erasmus.visible = index<0
+	if index<0: return
+	var x = (index-1)*(1.58 if modern else 2.56)
+	if modern:
+		camera.size = 4.45
+		camera.position = Vector3(x,3.0,8)
+	else:
+		camera.size = 4.1
+		camera.rotation_degrees.x = -36
+		camera.position = Vector3(x,.53,.1)+camera.basis.z*8-camera.basis.y*.53
+	clue_light.light_energy = 1.2 if modern else .45
+	clue_light.position = Vector3(x,1.22,-.85 if modern and index==1 else .86)

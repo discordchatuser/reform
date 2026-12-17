@@ -16,7 +16,10 @@ func _init() -> void:
 		for speaker in [page.white,page.flowers]:
 			valid = valid and speaker[0].contains(":") and speaker[1].length()>60 and speaker[2]!=""
 	for page in Text.ROUNDS+john.ROUNDS:
-		for key in ["scene", "verse", "reading", "prompt", "question", "argument", "challenge", "gloss"]:
+		for key in ["scene", "verse", "argument", "gloss"]:
+			valid = valid and not page[key].is_empty()
+		if page==Text.ROUNDS[1] or page==john.ROUNDS[1]: continue
+		for key in ["reading", "prompt", "question", "challenge"]:
 			valid = valid and not page[key].is_empty()
 		valid = valid and complete(page.evidence, 3, 2, page.premise)
 		valid = valid and complete(page.replies, 3, 3, page.answer)
@@ -26,6 +29,17 @@ func _init() -> void:
 		for i in 3:
 			if i != page.answer:
 				valid = valid and page.replies[i][2].begins_with("Revise")
+	var cases = preload("../game/investigation.gd")
+	var proof = Text.ROUNDS[1]
+	for i in 3:
+		valid = valid and john.PASSAGE.contains(cases.HALL.phrases[i])
+		valid = valid and [proof.luther[1],proof.scripture,proof.erasmus[1]][i].contains(cases.SHOP.phrases[i])
+	for data in [cases.SHOP,cases.HALL]:
+		valid = valid and data.routes.size()==2 and data.routes[0][2]!=data.routes[1][2]
+		for path in data.routes:
+			var order = path[2].duplicate()
+			order.sort()
+			valid = valid and order==[0,1,2]
 	valid = valid and complete(john.ENDINGS,3,2,1)
 	valid = valid and complete(Text.ENDINGS, 3, 2, 1)
 	valid = valid and Text.SUMMARY.contains("Erasmus") and Text.SUMMARY.contains("Luther")

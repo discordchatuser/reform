@@ -31,19 +31,6 @@ const ROUNDS = [
 		"gloss":"A necessary condition must be present for something to happen. A sufficient condition guarantees the outcome. Which claim does each part of verse 44 support?",
 		"white":["Rebuttal · 50:06–50:25","Follow the person through both parts of verse 44. The one the Father draws is the one the Son promises to raise on the last day.","White argues that changing the group halfway through the verse breaks the connection."],
 		"flowers":["Opening · 41:13–42:27   /   44:25","Read the promise alongside verse 40, where the believer is raised. Drawing is necessary, but a person can resist divine instruction.","Flowers appeals to an example of resisted instruction in Nehemiah. White disputes its use here."],
-		"reading":"Consider the first clause of verse 44 on its own, before the promise of resurrection.",
-		"prompt":"What does the word “unless” establish?",
-		"evidence":[
-			["Whoever is drawn certainly comes, based on that word alone.","The word sets a requirement. White makes a further argument from the promise of resurrection."],
-			["Nobody comes without the Father drawing them.","Both agree on this requirement. The second clause now matters."],
-			["Coming makes the Father start drawing someone.","That reverses the requirement. Drawing is needed for someone to come."]], "premise":1,
-		"question":"White points to the repeated pronoun. Which question tests his argument most directly?",
-		"replies":[
-			["Why must the second “him” include everyone drawn, given the believer in verse 40?","That connects White’s grammatical argument to the promise Flowers highlights.","White connects the two uses of “him”. Flowers brings verse 40’s believer into the discussion."],
-			["Why do you think believing is irrelevant?","White also affirms verse 40. He asks why someone believes.","Both recognize the promise to believers."],
-			["Does either side believe in a last day?","Both do. The issue is who receives that promise.","The time of resurrection is shared ground."]], "answer":0,
-		"challenge":"What further argument does White make after both sides agree drawing is necessary?",
-		"counter":[["The word “unless” alone proves unconditional election.","White also appeals to the identity of the person raised."],["The same person is drawn and raised, so drawing achieves its end.","That is the link Flowers needs to address."]], "fair":1,
 		"argument":"White connects drawing and resurrection through the same referent. Flowers reads the promise alongside verse 40 and challenges the move from necessary drawing to guaranteed faith."
 	},
 	{

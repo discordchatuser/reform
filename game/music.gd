@@ -71,6 +71,8 @@ func update_music(save=true):
 	var name = songs.get_pressed_button().text
 	title.text = "Music    ·    %d%%"%level.value
 	volume_linear = 0.0 if mute.button_pressed else (level.value/100.0)**2
+	for child in get_children():
+		if child is AudioStreamPlayer: child.volume_linear = volume_linear
 	if stream!=TRACKS[name]:
 		stream = TRACKS[name]
 		play()
@@ -81,3 +83,12 @@ func update_music(save=true):
 		config.set_value("music","muted",mute.button_pressed)
 		if config.save(settings_path)!=OK:
 			title.text = "Music settings could not be saved"
+
+func accent():
+	if volume_linear<=0: return
+	var sound = AudioStreamPlayer.new()
+	sound.stream = preload("folio.wav")
+	sound.volume_linear = volume_linear
+	add_child(sound)
+	sound.finished.connect(sound.queue_free)
+	sound.play()

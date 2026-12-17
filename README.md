@@ -4,6 +4,8 @@
 
 Enter a Renaissance print shop as Martin Luther. Interpret a passage, answer Erasmus and explain his objection before sending each page to press. The chapter explores grace, human ability and election. The meeting is fictional. The dialogue paraphrases a controversy conducted in print in 1524–25.
 
+In **The Printer’s Mistake**, a fictional apprentice adds a conclusion to Moses’ appeal. Check the Bible, Luther’s books and Erasmus’s quill. Challenge the added words or concede the force of the objection. A corrected proof reaches your bound copy.
+
 ![Luther and Erasmus in the print shop](Chapter.png)
 
 ## Chapter II · Does John 6:44 teach unconditional election?
@@ -16,18 +18,24 @@ Take the moderator’s seat at the March 7, 2024 [White–Flowers debate hosted 
 | Drawing and raising | [The two pronouns](https://www.youtube.com/watch?v=dtjVLhR9uYw&t=3006s) | [Verse 40](https://www.youtube.com/watch?v=dtjVLhR9uYw&t=2473s) and [Nehemiah](https://www.youtube.com/watch?v=dtjVLhR9uYw&t=2665s) |
 | Teaching and learning | [Effective teaching](https://www.youtube.com/watch?v=dtjVLhR9uYw&t=3141s) | [The classroom analogy](https://www.youtube.com/watch?v=dtjVLhR9uYw&t=3504s) |
 
+### The Case of the Two Hims
+
+The second exchange opens with a fictional audience card. Inspect both lecterns and the hall board. Pin evidence in your notebook and reopen the passage in context. **Press** for clarification, **challenge** the inference or **concede** the premise. Your opening changes the order of the questions and what you carry into the next exchange.
+
+Present a pin to test it. Reconsider a mismatch as often as you like. Exegesis, Logic and Charity unlock reflections as you establish a condition, follow an inference and fairly reconstruct both views. The case resets on replay or chapter exit.
+
 ## Play offline
 
 Open the root project.godot in Godot 4.5.1 and press F5. The seven character models are already included. Node is only needed to regenerate the gallery.
 
-- Click a response or use the number keys. Use Tab and Enter to move and select.
+- Click a response, object marker or evidence card, or use its number key. Use Tab and Enter to move and select.
 - Read at your own pace. Scroll with the mouse wheel or ↑ and ↓. Use ← and → to switch between the whole passage and the side-by-side comparison.
 - Choose **Reading room** or press N during a question to reread the sources. Escape returns you to the question. While typing, use the button to keep your draft.
 - Revise any mistaken line. The final reader accepts a choice or a sentence of your own. Writing is compared locally with an example and disappears on replay or exit.
 
 ### Music
 
-Choose **Music** or press M to open the hymn list. Set the volume, mute or select a track to loop. The game saves these settings on this device. Use Tab and Enter for the buttons and the arrow keys for the slider. While writing your answer, use the Music button.
+Choose **Music** or press M to open the hymn list. Set the volume, mute or select a track to loop. The game saves these settings on this device. The short sound when you pin or file evidence follows music volume and mute. Use Tab and Enter for the buttons and the arrow keys for the slider. While writing your answer, use the Music button.
 
 Each hymn uses a local instrumental arrangement with synthesized flute, organ and plucked strings. The following links credit the source scores.
 

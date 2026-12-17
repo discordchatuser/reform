@@ -95,7 +95,10 @@ func read_round(r):
 	await navigate("Scripture",KEY_LEFT)
 	check(ui.reader.spread==0,"previous page")
 	await step(0,"reading")
-	await step(0,"evidence")
+	if ui.page==1:
+		await step(0,"case")
+	else:
+		await step(0,"evidence")
 
 func exercise(field,correct,count,after):
 	await revisit()
@@ -108,6 +111,61 @@ func exercise(field,correct,count,after):
 	await step(correct,"response")
 	check(ui.status[1]=="A line worth keeping","correct reply rejected")
 	await step(0,after)
+
+func act(i, mode):
+	await step(i,"case")
+	check(ui.investigation.mode==mode,"expected "+mode)
+
+func investigate():
+	var c = ui.investigation
+	var route = 1 if pointer else 0
+	check(c.pinned.is_empty() and c.earned.is_empty(),"case not fresh")
+	await act(4,"press")
+	await act(0,"explore")
+	await act(3,"notes")
+	await act(1,"inspect")
+	await act(1,"inspect")
+	check(ui.notes and ui.reader.visible and ui.reader.passage.contains(c.data.phrases[1]),"reading context")
+	await navigate("Return to debate",KEY_ESCAPE)
+	check(c.mode=="inspect" and c.clue==1,"inspection lost")
+	await act(0,"explore")
+	for i in [0,2,1]:
+		await act(i,"inspect")
+		if not ui.modern and i!=1:
+			await act(1,"inspect")
+			check(ui.notes and ui.reader.spread==1,"wrong author context")
+			await navigate("Return to debate",KEY_ESCAPE)
+		check(game.camera.size<6.65 and game.clue_light.is_visible_in_tree() and game.clue_light.light_energy>0,"inspection framing and light")
+		await act(0,"explore")
+	check(c.pinned.size()==3 and is_equal_approx(game.camera.size,6.65),"pin or framing")
+	await act(5+route,"notes")
+	var order = [1,0,2] if route==0 else ([0,2,1] if ui.modern else [2,1,0])
+	await act(order[1],"retry")
+	await act(0,"notes")
+	check(c.matched==0 and c.route==route,"mistaken evidence advanced")
+	await revisit()
+	for i in 3:
+		await act(order[i],"found")
+		check(c.matched==i+1,"wrong evidence")
+		if order[i]!=2:
+			await act(1,"bonus")
+			await act(0,"found")
+		await act(0,"file" if i==2 else "notes")
+	check(c.earned.size()==2,"insight missing")
+	await act(0,"file")
+	check(c.filed==0,"misattributed line passed")
+	await act(3,"file")
+	check(ui.notes and ui.reader.spread==1,"comparison lost")
+	await navigate("Return to debate",KEY_ESCAPE)
+	var owners = [1,2,0] if ui.modern else [2,0,1]
+	for i in 3: await act(owners[i],"closed" if i==2 else "file")
+	await act(1,"bonus")
+	await act(0,"closed")
+	check(c.earned.size()==3 and c.earned.has(2) and ui.printed.size()==2,"missing closing record")
+	await step(0,"printed")
+	check(is_equal_approx(game.camera.size,6.65),"case framing leaked")
+	if ui.modern: check(game.topic.text==c.data.board,"hall board unchanged")
+	else: check(game.proof_type.text=="CAN?" and "duty" in ui.printed[1],"unchanged printer’s proof")
 
 func play():
 	game = load("res://game/main.tscn").instantiate()
@@ -129,12 +187,18 @@ func play():
 			var r = ui.chapter.ROUNDS[p]
 			check(game.active_page==p and (modern or game.illustration.get_child_count()>0),"illustration missing")
 			await read_round(r)
-			await exercise("evidence",r.premise,3,"reply")
-			await exercise("reply",r.answer,3,"counter")
-			await exercise("counter",r.fair,2,"printed")
-			check(ui.printed[p]==r.replies[r.answer][2],"printed line")
+			if p==1:
+				await investigate()
+			else:
+				await exercise("evidence",r.premise,3,"reply")
+				await exercise("reply",r.answer,3,"counter")
+				await exercise("counter",r.fair,2,"printed")
+				check(ui.printed[p]==r.replies[r.answer][2],"printed line")
 			if not modern: check(game.ink.all(func(mark): return mark.visible),"ink missing")
 			await step(0,"scene" if p<2 else "finish")
+			if p==1:
+				var c = ui.investigation
+				check(ui.paper.get_children().any(func(item):return item.text==c.data.next[c.route]),"no carryover")
 		if pointer:
 			await step(1,"write")
 			await step(0,"write")
@@ -154,6 +218,7 @@ func play():
 		await step(0,"intro")
 		check(ui.printed.is_empty() and ui.page==0 and ui.draft=="","stale replay")
 		check(music.playing,"music stopped on replay")
+		check(ui.investigation.earned.is_empty() and ui.investigation.pinned.is_empty(),"stale case")
 		await navigate("Chapters",KEY_TAB)
 		if not pointer:
 			key(KEY_TAB)

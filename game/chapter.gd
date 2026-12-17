@@ -45,28 +45,7 @@ const ROUNDS = [
 		"topic": "Obligation and ability",
 		"scene": "The apprentice sets two words in lead. One reads OUGHT. One reads CAN. He has a single space left in the margin of Moses’ speech. He asks whether either word would do.",
 		"verse": "Deuteronomy 30:15–20",
-		"reading": "Return to Moses’ appeal in verse 19. Which word belongs in the margin beside the command to choose life?",
-		"prompt": "What does the command itself tell the reader directly?",
-		"evidence": [
-			["OUGHT. Moses calls the people to choose life.", "You have set the command. Whether it also proves ability is precisely the next dispute."],
-			["CAN. Moses explains the source of their power to obey.", "Find the words that tell you where the power comes from. The passage as printed gives an appeal."],
-			["NEITHER. Moses only predicts what Israel will do.", "A prediction describes the future. Here Moses appeals to his hearers to act."]
-		],
-		"premise": 0,
-		"question": "Why urge Israel to choose life if the people cannot respond? What would become of a warning, a promise, or the justice of blaming someone for refusing?",
-		"replies": [
-			["A command can reveal our duty and expose our need for help.", "A physician might ask a patient to stand to show how weak he is. I see the point. Yet would the physician blame him for falling? You still owe me an account of responsibility.", "A command can reveal a duty without establishing the power to fulfill it."],
-			["Binding the will means forcing people to act against their desires.", "Then imagine a miser clinging to a coin he loves. Who forces his fingers shut? Perhaps we should ask what he wants.", "Revise the claim about force. A person may cling willingly to a ruling desire."],
-			["Nobody can choose anything, even which words to print.", "A moment ago you picked a piece of type. Our dispute concerns turning to God. Why extend it to the printer’s trade?", "Revise the scope. Ordinary decisions and turning to God are different questions."]
-		],
-		"answer": 0,
 		"argument": "Luther distinguishes bondage from being dragged against your will. A miser may love his money and freely cling to it, yet be unable to change that love by deciding to. This helps explain willing action. Erasmus still asks whether blame is just.",
-		"challenge": "What divides Erasmus’s two roads from Luther’s reading of the command?",
-		"counter": [
-			["Erasmus says Moses issued a command. Luther denies Moses commanded anything.", "Both call it a command. Compare what they think it tells us about the hearer."],
-			["Erasmus infers a real choice. Luther says the command alone cannot establish ability.", "Yes. Both hear an obligation. They dispute the inference from what we ought to do to what we can do."]
-		],
-		"fair": 1,
 		"gloss": "Obligation concerns what I owe. Ability concerns what I can do. Compulsion means being made to act against my will. The two writers dispute the move from an obligation to an ability in matters of salvation.",
 		"scripture": "15  Behold, I have set before you today life and prosperity, and death and evil.\n16  For I command you today to love the LORD your God, to walk in his ways and to keep his commandments, his statutes, and his ordinances, that you may live and multiply, and that the LORD your God may bless you in the land where you go in to possess it.\n17  But if your heart turns away, and you will not hear, but are drawn away and worship other gods, and serve them,\n18  I declare to you today that you will surely perish. You will not prolong your days in the land where you pass over the Jordan to go in to possess it.\n19  I call heaven and earth to witness against you today that I have set before you life and death, the blessing and the curse. Therefore choose life, that you may live, you and your descendants,\n20  to love the LORD your God, to obey his voice, and to cling to him; for he is your life, and the length of your days, that you may dwell in the land which the LORD swore to your fathers, to Abraham, to Isaac, and to Jacob, to give them.",
 		"erasmus": [33, "It would be absurd to say ‘Choose’ to someone who had no power to turn either way. It would be like telling someone at a fork in the road, ‘You see two roads. Take whichever you wish,’ when only one was open.", "For Erasmus, a genuine invitation implies a meaningful choice. He still regards grace as necessary."],
